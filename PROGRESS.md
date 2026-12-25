@@ -33,4 +33,5 @@ Browser playthroughs (M01/M09/M20, touch portrait), screenshots of all states, g
 - Publik kopia: github.com/zerobyte-99/tjuv-och-polis-solstad. Pusha bara när användaren ber om det.
 
 ## Nästa (användarens önskemål)
-Tjuvar i fordon (bil, motorcykel med flera), stoppa dem med polisens verktyg, mer biljakt.
+Klart 2026-12-25: tjuvar i bil, skåpbil, motorcykel och moped; spikmatta/vägspärr/spray/siren. Chromium 44/44, WebKit 4/4, vitest 114/114.
+Kvar: mät 60 fps på dator på en ledig maskin; riktig mobil; återhämtningsskärmen i bild.

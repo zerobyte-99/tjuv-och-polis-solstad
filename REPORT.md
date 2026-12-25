@@ -6,9 +6,9 @@ Version 0.2.0, verifierad 2026-12-25. Testad i emulering och på en stationär d
 
 | Körning | Resultat |
 |---|---|
-| `npm ci` i en ren klon, `npm run test`, `npm run build` | 89 av 89 enhetstester, innehållskontroll, typkontroll och bygge gick igenom |
+| `npm ci` i en ren klon, `npm run test`, `npm run build` | 114 av 114 enhetstester, innehållskontroll, typkontroll och bygge gick igenom |
 | `docker compose build --no-cache`, `up --wait`, `smoke`, `restart`, `smoke` | Godkänt: frisk, 0.0.0.0:4567, `OK /healthz, Swedish index and 2 linked assets` före och efter omstart |
-| Webbläsartester i Chromium mot containern | 40 av 40 på 1366×768, 390×844, 844×390, 360×800, 768×1024 och 1920×1080, inklusive M01, M09, M20, larm, touch och prestanda |
+| Webbläsartester i Chromium mot containern | 44 av 44 på 1366×768, 390×844, 844×390, 360×800, 768×1024 och 1920×1080, inklusive M01, M09, M20, larm, biljakt på bil, skåpbil, motorcykel och moped, touch och prestanda |
 | WebKit (start och layout, i Playwright-containern v1.65.1) | 4 av 4 |
 
 ## Arkitektur
@@ -23,13 +23,13 @@ Prototypen är ersatt. En deterministisk simulering i 60 Hz (`src/sim`, `src/cas
 | G02 | Godkänd i simulering | `world.test`: alla 26 platser nås till fots i en följd med riktig kollision, helikoptern landar vid var och en, gränserna håller. `nav.test`: körnätet hänger ihop. Alla platser har inte besökts med bil i webbläsare |
 | G03 | Godkänd | Spontant larm (`play.e2e`, tidsräknaren förkortad i ett förberett sparat spel), ”Prova ett larm” (`start.e2e`), hopfällning och återöppning (`flows.e2e`), markören följer tjuven (`world.test`) |
 | G04 | Godkänd | `gates.test`, `world.test`: alla tio larm, 240/95/100 och 120/82/90, omladdning, dubbelklick, sista tick, återhämtning från noll |
-| G05 | Godkänd i simulering | Avstånd för handbojor, spray, spikmatta, komradio, krockskada, bärgning, hjärtan. Spray och spikmatta vid larm har inte spelats för hand i webbläsare. Att förbipasserande aldrig skadas har inget eget test |
+| G05 | Godkänd | `chase.test`: varje flyende fordon stoppas av spikmatta och av vägspärr, den långsammaste polisbilen hinner fånga inom 125 s, spray mot förare på två hjul, omladdning mitt i jakten. `play.e2e`: fyra jakter med knappar i webbläsare. Spray har inte spelats i webbläsare. Att förbipasserande aldrig skadas har inget eget test |
 | G06 | Godkänd i simulering | 0 / 9,999 / 10 s, ingen stapling, fordonsskydd, paus, i och ur bilen. Nedräkningsmärket har inte granskats i bild |
 | G07 | Godkänd för värden, delvis för bild | Alla 18 kombinationer i `gates.test`. Verkstaden med all utrustning fotograferad för tre fordon (`flows.e2e`). Varje färg och del har inte granskats var för sig |
 | G08 | Godkänd | Alla 20 fall i `campaign.test`, tabell nedan. M01, M09 och M20 dessutom i webbläsare |
 | G09 | Godkänd | 25 märken, 5 hemligheter, medaljer, trasig och nekad lagring, import av förlagans val, stationens tillägg |
 | G10 | Godkänd i emulering | M01, M09, M20 och ett spontant larm med tangentbord; M01 med en tumme; två samtidiga fingrar, avbruten touch, rotation, hjälp, ljud, lugnare rörelser |
-| G11 | Delvis | Skärmbilder granskade och fel rättade. Bildtider mätta, se nedan. Återhämtningsskärmen (”Vi provar igen!”) har inte granskats i bild. Ingen mobil hårdvara |
+| G11 | Delvis | Skärmbilder granskade och fel rättade. Bildtider mätta, se nedan: målet 60 bilder/s på dator är inte visat på den belastade testmaskinen. Återhämtningsskärmen (”Vi provar igen!”) har inte granskats i bild. Ingen mobil hårdvara |
 | G12 | Se körningarna ovan | Port 4567 på 0.0.0.0, frisk status, inga bind-mounts, ingen utvecklingsserver |
 
 ## Uppdragen
@@ -61,24 +61,24 @@ Simulerad speltid totalt: 1592 s, tidssteg 0.0167 s.
 
 ## Prestanda
 
-68 sekunders körning. Intel UHD Graphics 630 (Mesa, OpenGL ES 3.2) på en stationär dator.
+Körningar på cirka 68 sekunder. Intel UHD Graphics 630 (Mesa, OpenGL ES 3.2) på en stationär dator som samtidigt kör andra tjänster.
 
-| Vy | Bilder/s | Median | p95 | p99 | Sämsta | JS-minne |
-|---|---|---|---|---|---|---|
-| 1366×768 | 56.3 | 16.7 ms | 33.3 ms | 33.4 ms | 316.6 ms | 215 MB |
-| 390×844 | 59.8 | 16.7 ms | 16.7 ms | 16.8 ms | 183.3 ms | 212 MB |
+| Vy och tillfälle | Bilder/s | Median | p95 |
+|---|---|---|---|
+| 1366×768, förra versionen, lägre belastning | 56–59 | 16,7 ms | 17–33 ms |
+| 1366×768, denna version, i hela sviten | 28 | 33 ms | 83 ms |
+| 1366×768, denna version, omkörningar | 32–52 | 17–33 ms | 33–50 ms |
+| 390×844, denna version, i hela sviten | 60 | 17 ms | 17 ms |
 
-På den stora skärmen hamnar var tjugonde bild på 33 ms (30 bilder/s). Sämsta enskilda bilden var ett kort hack.
-
-Mobilraden är samma dator med mobil skärmstorlek, inte en mätning på mobil hårdvara. Mätningen i programvarurendering och på en mellanklasstelefon är inte gjord.
+Belastningen (load average 8–12) förklarar spridningen. Förra och denna version kördes omväxlande tre gånger var: 35–40 mot 32–42 bilder/s, alltså ingen mätbar försämring. **Målet 60 bilder/s på dator är därför inte visat för denna version.** Mät om på en ledig maskin. Mobilraden är samma dator med mobil skärmstorlek, inte mobil hårdvara.
 
 ## Fel som testerna hittade och som är rättade
 
-Tjuvar som hoppade mellan uppdragssteg, spikmattan lagd längs vägen, styrningen som kunde fastna, kontroller under 48 px på mobil, profilknappen utan tillgängligt namn i porträttläge, stationens dörr som skymde figuren, meddelanden över fordonet, saknad favicon.
+Tjuvar som hoppade mellan uppdragssteg, spikmattan lagd längs vägen, styrningen som kunde fastna, kontroller under 48 px på mobil, profilknappen utan tillgängligt namn i porträttläge, stationens dörr som skymde figuren, meddelanden över fordonet, saknad favicon, komradion som kunde stoppa en bil på långt håll, bilar som stannade bara av att man körde efter, och spikmattetestet som aldrig körde mot en bil.
 
 ## Kända begränsningar
 
-- Flyende fordon är bara bilar. Motorcyklar och andra fordonstyper för tjuvar är nästa planerade utbyggnad.
+- Biljakter med motorcykel och moped finns i larmen. Uppdragens jakter använder bilar och skåpbilar som förut.
 - Navkapslar lossnar inte vid krock; skadan syns som bucklor och stötta föremål välter.
 - ”Fortsätt” sätter figuren i fordonet, även om hen var till fots när spelet sparades.
 - Med Vulkan på ett nästan fullt grafikminne (NVIDIA RTX 3050, 161 MiB ledigt) tappades grafikkontexten. Spelet visar då sitt svenska meddelande. Testerna kördes därför på Intel-kretsen.

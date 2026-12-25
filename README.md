@@ -32,6 +32,17 @@ Spelet börjar alltid inne på polisstationen. **Fri patrull** (den gula knappen
 | Titta runt och zooma | Dra i bilden | Dra med musen, rulla |
 | Paus och meny | Menyknappen uppe till höger | Esc |
 
+### Biljakt
+
+Flera tjuvar flyr med bil, skåpbil, motorcykel eller moped. Då får man fler knappar även när man kör:
+
+- **Spikmatta:** en kollega lägger ut den längre fram på tjuvens väg.
+- **Vägspärr:** en andra polisbil ställer sig tvärs över vägen.
+- **Spraya:** nära en motorcykel eller moped.
+- **Siren:** håll dig nära med sirenen på, så ger tjuven till slut upp. ”Stopp %” visar hur långt det är kvar.
+
+När fordonet har stannat går man fram och trycker **Fånga**.
+
 Tips till vuxna:
 
 - **Larm** kommer ibland av sig själva. Fångar man tjuven får man 120 poäng. Avstår man, eller låter larmet gå ut, sjunker Resurser och Trygghet lite. Inget går sönder på riktigt, och allt går att ta igen.
