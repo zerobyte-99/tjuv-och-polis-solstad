@@ -87,7 +87,7 @@ export class UI {
   private hud() {
     const sim = this.sim, s = sim.s, p = $('#hud')
     const hearts = Array.from({ length: 3 }, (_, i) => `<span class="${i < s.hearts ? '' : 'lost'}">${ic('heart')}</span>`).join('')
-    p.innerHTML = `<div class="top">${btn('characters', `${portrait(s.officer)}<div><strong>${officerNames[s.officer]}</strong><span class="hp" aria-label="${s.hearts} av 3 hjärtan">${hearts}</span></div>`, '', 'profile dark')}<div class="right"><span class="pill points" aria-label="Poäng">${ic('star')}<span id="points">${s.city.points}</span></span>${s.scene !== 'station' ? round('station', 'home', 'Till stationen') : ''}${round('sound', s.settings.muted ? 'mute' : 'volume', s.settings.muted ? 'Sätt på ljud' : 'Stäng av ljud')}${round('menu', 'menu', 'Paus och meny')}</div></div>`
+    p.innerHTML = `<div class="top">${btn('characters', `${portrait(s.officer)}<div><strong>${officerNames[s.officer]}</strong><span class="hp" aria-label="${s.hearts} av 3 hjärtan">${hearts}</span></div>`, '', 'profile dark', `aria-label="Välj polis. ${officerNames[s.officer]}, ${s.hearts} av 3 hjärtan"`)}<div class="right"><span class="pill points" aria-label="Poäng">${ic('star')}<span id="points">${s.city.points}</span></span>${s.scene !== 'station' ? round('station', 'home', 'Till stationen') : ''}${round('sound', s.settings.muted ? 'mute' : 'volume', s.settings.muted ? 'Sätt på ljud' : 'Stäng av ljud')}${round('menu', 'menu', 'Paus och meny')}</div></div>`
     const tip = this.tip()
     const tipHtml = tip && !s.recover ? `<div class="tip tip-${tip}" role="note">${ic(TIPS[tip][0])}<span>${TIPS[tip][1]}</span>${btn('tip:' + tip, 'OK', '', 'gold')}</div>` : ''
     const pad = sim.actions()
