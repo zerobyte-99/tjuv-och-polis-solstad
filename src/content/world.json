@@ -1,0 +1,122 @@
+{
+  "districts": {
+    "centrum": "Centrum",
+    "park": "Stadsparken",
+    "hamn": "Hamnen",
+    "backe": "Solbacken",
+    "strand": "Badstranden"
+  },
+  "places": {
+    "station": {
+      "area": "centrum",
+      "name": "Polisstationen"
+    },
+    "bageri": {
+      "area": "centrum",
+      "name": "Bageriet"
+    },
+    "kafe": {
+      "area": "centrum",
+      "name": "Kaféet"
+    },
+    "torg": {
+      "area": "centrum",
+      "name": "Torget"
+    },
+    "bio": {
+      "area": "centrum",
+      "name": "Biografen"
+    },
+    "post": {
+      "area": "centrum",
+      "name": "Posten"
+    },
+    "fontan": {
+      "area": "park",
+      "name": "Fontänen"
+    },
+    "scen": {
+      "area": "park",
+      "name": "Musikscenen"
+    },
+    "koja": {
+      "area": "park",
+      "name": "Trädkojan"
+    },
+    "bro": {
+      "area": "park",
+      "name": "Parkbron"
+    },
+    "vaxthus": {
+      "area": "park",
+      "name": "Växthuset"
+    },
+    "kaj": {
+      "area": "hamn",
+      "name": "Kajen"
+    },
+    "fyr": {
+      "area": "hamn",
+      "name": "Fyren"
+    },
+    "kran": {
+      "area": "hamn",
+      "name": "Hamnkranen"
+    },
+    "lager": {
+      "area": "hamn",
+      "name": "Magasinet"
+    },
+    "fabrik": {
+      "area": "hamn",
+      "name": "Fruktfabriken"
+    },
+    "skola": {
+      "area": "backe",
+      "name": "Skolan"
+    },
+    "museum": {
+      "area": "backe",
+      "name": "Museet"
+    },
+    "utsikt": {
+      "area": "backe",
+      "name": "Utsiktsplatsen"
+    },
+    "bibliotek": {
+      "area": "backe",
+      "name": "Biblioteket"
+    },
+    "verkstad": {
+      "area": "backe",
+      "name": "Verkstaden"
+    },
+    "bad": {
+      "area": "strand",
+      "name": "Badet"
+    },
+    "glass": {
+      "area": "strand",
+      "name": "Glasskiosken"
+    },
+    "brygga": {
+      "area": "strand",
+      "name": "Bryggan"
+    },
+    "camping": {
+      "area": "strand",
+      "name": "Campingen"
+    },
+    "pir": {
+      "area": "strand",
+      "name": "Piren"
+    }
+  },
+  "suspects": {
+    "bosse": "Bosse Bandit",
+    "kalle": "Kalle Kanon",
+    "nisse": "Nisse Pistol",
+    "mira": "Mira Mask",
+    "durian": "Dynamitdurian"
+  }
+}

@@ -1,0 +1,747 @@
+[
+  {
+    "id": "M01",
+    "title": "Den försvunna guldtårtan",
+    "brief": "Bagaren hittar bara smulor. Vart tog tårtan vägen?",
+    "suspect": "bosse",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "bageri",
+        "instruction": "Leta efter smulor vid dörren."
+      },
+      {
+        "kind": "print",
+        "place": "bageri",
+        "instruction": "Matcha skon med sicksackspåret."
+      },
+      {
+        "kind": "trail",
+        "place": "fontan",
+        "instruction": "Följ smulorna till fontänen."
+      },
+      {
+        "kind": "collect",
+        "place": "fontan",
+        "instruction": "Plocka upp guldtårtan."
+      },
+      {
+        "kind": "return",
+        "place": "bageri",
+        "instruction": "Ge bagaren tårtan."
+      }
+    ],
+    "unlock": "Guldstjärnor på bilen",
+    "closingLine": "Bosse glömde visst servetten!",
+    "points": 80
+  },
+  {
+    "id": "M02",
+    "title": "Katten på taket",
+    "brief": "Misse vågar inte klättra ner.",
+    "suspect": null,
+    "objectives": [
+      {
+        "kind": "talk",
+        "place": "torg",
+        "instruction": "Prata med blomsterhandlaren."
+      },
+      {
+        "kind": "listen",
+        "place": "kafe",
+        "instruction": "Följ jamandet till rätt balkong."
+      },
+      {
+        "kind": "radio",
+        "place": "kafe",
+        "instruction": "Be en kollega ta med en stege."
+      },
+      {
+        "kind": "rescue",
+        "place": "kafe",
+        "instruction": "Locka ner Misse med en leksak."
+      },
+      {
+        "kind": "return",
+        "place": "torg",
+        "instruction": "Följ Misse hem."
+      }
+    ],
+    "unlock": "Kattöron till hjälmen",
+    "closingLine": "Misse tackar med ett högt spinn.",
+    "points": 80
+  },
+  {
+    "id": "M03",
+    "title": "En hel sjö av ankor",
+    "brief": "Någon har lånat alla badankor!",
+    "suspect": "kalle",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "bad",
+        "instruction": "Titta efter gula fjädrar."
+      },
+      {
+        "kind": "trail",
+        "place": "brygga",
+        "instruction": "Följ de blöta spåren."
+      },
+      {
+        "kind": "count",
+        "place": "brygga",
+        "instruction": "Räkna ankorna på flotten."
+      },
+      {
+        "kind": "chaseFoot",
+        "place": "glass",
+        "instruction": "Följ Kalle förbi glasskiosken."
+      },
+      {
+        "kind": "cuff",
+        "place": "glass",
+        "instruction": "Fånga Kalle när han stannar."
+      }
+    ],
+    "unlock": "Anksignal",
+    "closingLine": "Nu får badankorna simma igen!",
+    "points": 80
+  },
+  {
+    "id": "M04",
+    "title": "Post på vift",
+    "brief": "Mira har blandat ihop alla postväskor.",
+    "suspect": "mira",
+    "objectives": [
+      {
+        "kind": "talk",
+        "place": "post",
+        "instruction": "Fråga brevbäraren om väskorna."
+      },
+      {
+        "kind": "match",
+        "place": "post",
+        "instruction": "Para ihop symbolerna på paketen."
+      },
+      {
+        "kind": "collect",
+        "place": "bibliotek",
+        "instruction": "Hämta väskan med en bok."
+      },
+      {
+        "kind": "collect",
+        "place": "skola",
+        "instruction": "Hämta väskan med en penna."
+      },
+      {
+        "kind": "return",
+        "place": "post",
+        "instruction": "Lämna båda på posten."
+      }
+    ],
+    "unlock": "Brevbärarväska till motorcykeln",
+    "closingLine": "Ett vykort var till dig!",
+    "points": 80
+  },
+  {
+    "id": "M05",
+    "title": "Den rullande bion",
+    "brief": "Filmrullen åker iväg i en skåpbil.",
+    "suspect": "nisse",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "bio",
+        "instruction": "Leta efter däckspår."
+      },
+      {
+        "kind": "tread",
+        "place": "bio",
+        "instruction": "Välj däcket som passar spåret."
+      },
+      {
+        "kind": "chaseCar",
+        "place": "torg",
+        "instruction": "Följ skåpbilen runt torget."
+      },
+      {
+        "kind": "radio",
+        "place": "bro",
+        "instruction": "Be patrullen spärra parkbron."
+      },
+      {
+        "kind": "cuff",
+        "place": "bro",
+        "instruction": "Fånga Nisse när bilen stannat."
+      }
+    ],
+    "unlock": "Stjärnfälgar",
+    "closingLine": "Filmen kan börja. Vem har popcorn?",
+    "points": 80
+  },
+  {
+    "id": "M06",
+    "title": "Det gröna molnet",
+    "brief": "Vad är det som luktar i parken?",
+    "suspect": "durian",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "fontan",
+        "instruction": "Ta en titt på det gröna skalet."
+      },
+      {
+        "kind": "trail",
+        "place": "vaxthus",
+        "instruction": "Följ luktmolnen till växthuset."
+      },
+      {
+        "kind": "sequence",
+        "place": "vaxthus",
+        "instruction": "Upprepa fläktarnas tre symboler."
+      },
+      {
+        "kind": "dodge",
+        "place": "vaxthus",
+        "instruction": "Ta dig förbi fruktregnet."
+      },
+      {
+        "kind": "collect",
+        "place": "vaxthus",
+        "instruction": "Hämta fruktlådan."
+      }
+    ],
+    "unlock": "Limegrön lack",
+    "closingLine": "Äntligen luktar det blommor!",
+    "points": 100
+  },
+  {
+    "id": "M07",
+    "title": "Ljus i fyren",
+    "brief": "Fyrens lampa har slocknat.",
+    "suspect": null,
+    "objectives": [
+      {
+        "kind": "talk",
+        "place": "kaj",
+        "instruction": "Prata med kaptenen."
+      },
+      {
+        "kind": "collect",
+        "place": "lager",
+        "instruction": "Leta upp reservlampan."
+      },
+      {
+        "kind": "heliScan",
+        "place": "fyr",
+        "instruction": "Hitta fyrens landningsplats från luften."
+      },
+      {
+        "kind": "land",
+        "place": "fyr",
+        "instruction": "Landa vid fyren."
+      },
+      {
+        "kind": "circuit",
+        "place": "fyr",
+        "instruction": "Koppla ihop tre ljusa rör."
+      }
+    ],
+    "unlock": "Sökarljus till helikoptern",
+    "closingLine": "Nu hittar båtarna hem.",
+    "points": 100
+  },
+  {
+    "id": "M08",
+    "title": "Bokboven",
+    "brief": "Mira har gömt sista sidan i sagan.",
+    "suspect": "mira",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "bibliotek",
+        "instruction": "Undersök den tomma bokhyllan."
+      },
+      {
+        "kind": "fingerprint",
+        "place": "bibliotek",
+        "instruction": "Matcha avtrycket med virveln."
+      },
+      {
+        "kind": "code",
+        "place": "museum",
+        "instruction": "Tryck in symbolerna från bokmärket."
+      },
+      {
+        "kind": "collect",
+        "place": "museum",
+        "instruction": "Hämta den saknade sidan."
+      },
+      {
+        "kind": "return",
+        "place": "bibliotek",
+        "instruction": "Lämna tillbaka sagans slut."
+      }
+    ],
+    "unlock": "Bokmönster på uniformen",
+    "closingLine": "Draken ville bara låna en bok.",
+    "points": 100
+  },
+  {
+    "id": "M09",
+    "title": "Snabbare än glassen",
+    "brief": "Bosse flyr med glassvagnen.",
+    "suspect": "bosse",
+    "objectives": [
+      {
+        "kind": "talk",
+        "place": "glass",
+        "instruction": "Fråga vilken väg Bosse tog."
+      },
+      {
+        "kind": "chaseCar",
+        "place": "camping",
+        "instruction": "Följ vagnen mot campingen."
+      },
+      {
+        "kind": "mat",
+        "place": "pir",
+        "instruction": "Stoppa vagnen vid den markerade vägen."
+      },
+      {
+        "kind": "cuff",
+        "place": "pir",
+        "instruction": "Fånga Bosse vid den stilla vagnen."
+      },
+      {
+        "kind": "return",
+        "place": "glass",
+        "instruction": "Kör tillbaka glasslådan."
+      }
+    ],
+    "unlock": "Körsbär på taket",
+    "closingLine": "Glassen är fortfarande kall!",
+    "points": 100
+  },
+  {
+    "id": "M10",
+    "title": "Trumman är borta",
+    "brief": "Konserten börjar utan trumman.",
+    "suspect": "kalle",
+    "objectives": [
+      {
+        "kind": "listen",
+        "place": "scen",
+        "instruction": "Lyssna efter trumman eller följ ljudringarna."
+      },
+      {
+        "kind": "bikeTrail",
+        "place": "bro",
+        "instruction": "Följ noterna på motorcykel."
+      },
+      {
+        "kind": "sequence",
+        "place": "koja",
+        "instruction": "Spela samma tre trumslag."
+      },
+      {
+        "kind": "chaseFoot",
+        "place": "koja",
+        "instruction": "Spring efter Kalle."
+      },
+      {
+        "kind": "cuff",
+        "place": "koja",
+        "instruction": "Fånga honom vid kojan."
+      }
+    ],
+    "unlock": "Trumvirvel som tutljud",
+    "closingLine": "Nu spelar hela bandet.",
+    "points": 100
+  },
+  {
+    "id": "M11",
+    "title": "Vimplar i vinden",
+    "brief": "Tre vimplar har blåst bort.",
+    "suspect": null,
+    "objectives": [
+      {
+        "kind": "heliScan",
+        "place": "utsikt",
+        "instruction": "Spana efter tre randiga vimplar."
+      },
+      {
+        "kind": "airCollect",
+        "place": "skola",
+        "instruction": "Flyg genom ringen vid skolan."
+      },
+      {
+        "kind": "airCollect",
+        "place": "museum",
+        "instruction": "Flyg genom ringen vid museet."
+      },
+      {
+        "kind": "airCollect",
+        "place": "kaj",
+        "instruction": "Hämta vimpeln vid kajen."
+      },
+      {
+        "kind": "land",
+        "place": "station",
+        "instruction": "Landa på stationens platta."
+      }
+    ],
+    "unlock": "Regnbågsvimpel",
+    "closingLine": "Flaggfesten är räddad!",
+    "points": 120
+  },
+  {
+    "id": "M12",
+    "title": "Hjulspår i sanden",
+    "brief": "Nisse har tagit badvaktens cykel.",
+    "suspect": "nisse",
+    "objectives": [
+      {
+        "kind": "tread",
+        "place": "bad",
+        "instruction": "Matcha spåret bredvid badstolen."
+      },
+      {
+        "kind": "trail",
+        "place": "camping",
+        "instruction": "Följ hjulspåren till tältet."
+      },
+      {
+        "kind": "bikeTrail",
+        "place": "brygga",
+        "instruction": "Följ cykelklockorna till bryggan."
+      },
+      {
+        "kind": "radio",
+        "place": "brygga",
+        "instruction": "Kalla på cykelpatrullen."
+      },
+      {
+        "kind": "cuff",
+        "place": "brygga",
+        "instruction": "Ta hand om Nisse."
+      }
+    ],
+    "unlock": "Cykelklocka till motorcykeln",
+    "closingLine": "Cykeln har fått en ny ringklocka.",
+    "points": 120
+  },
+  {
+    "id": "M13",
+    "title": "Mysteriet med statyn",
+    "brief": "Museets minsta staty är borta.",
+    "suspect": "mira",
+    "objectives": [
+      {
+        "kind": "fingerprint",
+        "place": "museum",
+        "instruction": "Hitta avtrycket med två bågar."
+      },
+      {
+        "kind": "match",
+        "place": "museum",
+        "instruction": "Matcha statyn med rätt skugga."
+      },
+      {
+        "kind": "heliScan",
+        "place": "kran",
+        "instruction": "Spana på Miras randiga låda."
+      },
+      {
+        "kind": "land",
+        "place": "kaj",
+        "instruction": "Landa på kajen."
+      },
+      {
+        "kind": "code",
+        "place": "lager",
+        "instruction": "Öppna låset med tre bilder."
+      },
+      {
+        "kind": "collect",
+        "place": "lager",
+        "instruction": "Hämta statyn."
+      }
+    ],
+    "unlock": "Silverhjälm",
+    "closingLine": "Statyn gömde sig i en strumpa!",
+    "points": 120
+  },
+  {
+    "id": "M14",
+    "title": "Vem släckte torget?",
+    "brief": "Ljusfesten blev en mörkerfest.",
+    "suspect": "bosse",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "torg",
+        "instruction": "Hitta ledtråden vid lyktstolpen."
+      },
+      {
+        "kind": "circuit",
+        "place": "verkstad",
+        "instruction": "Led strömmen genom rören."
+      },
+      {
+        "kind": "chaseCar",
+        "place": "post",
+        "instruction": "Följ Bosses bil förbi posten."
+      },
+      {
+        "kind": "mat",
+        "place": "station",
+        "instruction": "Lägg ut mattan i den gröna zonen."
+      },
+      {
+        "kind": "cuff",
+        "place": "station",
+        "instruction": "Fånga Bosse när han klivit ur."
+      }
+    ],
+    "unlock": "Ljusramp med stjärnor",
+    "closingLine": "Nu lyser hela torget!",
+    "points": 120
+  },
+  {
+    "id": "M15",
+    "title": "Radio Rabarber",
+    "brief": "Någon spelar tutljud på polisradion.",
+    "suspect": "kalle",
+    "objectives": [
+      {
+        "kind": "listen",
+        "place": "utsikt",
+        "instruction": "Hitta rätt signal med hjälp av vågorna."
+      },
+      {
+        "kind": "heliScan",
+        "place": "scen",
+        "instruction": "Följ den prickiga antennen från luften."
+      },
+      {
+        "kind": "land",
+        "place": "scen",
+        "instruction": "Landa bakom scenen."
+      },
+      {
+        "kind": "sequence",
+        "place": "scen",
+        "instruction": "Upprepa Kalles knasiga signal."
+      },
+      {
+        "kind": "cuff",
+        "place": "scen",
+        "instruction": "Hämta Kalle vid mikrofonen."
+      }
+    ],
+    "unlock": "Teleskopantenn",
+    "closingLine": "Slut på tut för i dag!",
+    "points": 120
+  },
+  {
+    "id": "M16",
+    "title": "Rädda picknicken",
+    "brief": "Ett lass frukt rullar nerför backen.",
+    "suspect": null,
+    "objectives": [
+      {
+        "kind": "talk",
+        "place": "skola",
+        "instruction": "Prata med läraren."
+      },
+      {
+        "kind": "radio",
+        "place": "bro",
+        "instruction": "Be om hjälp vid bron."
+      },
+      {
+        "kind": "rescue",
+        "place": "bro",
+        "instruction": "Hjälp picknickgästerna till bänken."
+      },
+      {
+        "kind": "collect",
+        "place": "fontan",
+        "instruction": "Samla tre rullande meloner."
+      },
+      {
+        "kind": "return",
+        "place": "skola",
+        "instruction": "Lämna fruktkorgen i skolan."
+      }
+    ],
+    "unlock": "Picknickkorg på hojen",
+    "closingLine": "Ingen melon hamnade i sjön!",
+    "points": 150
+  },
+  {
+    "id": "M17",
+    "title": "Det klibbiga kuvertet",
+    "brief": "Ett kuvert luktar väldigt konstigt.",
+    "suspect": "durian",
+    "objectives": [
+      {
+        "kind": "inspect",
+        "place": "post",
+        "instruction": "Undersök det klibbiga frimärket."
+      },
+      {
+        "kind": "fingerprint",
+        "place": "post",
+        "instruction": "Välj avtrycket med en ögla."
+      },
+      {
+        "kind": "dodge",
+        "place": "lager",
+        "instruction": "Undvik stinkfrukterna vid magasinet."
+      },
+      {
+        "kind": "code",
+        "place": "lager",
+        "instruction": "Öppna lådan med tre fruktsymboler."
+      },
+      {
+        "kind": "collect",
+        "place": "lager",
+        "instruction": "Hämta den första kartbiten."
+      }
+    ],
+    "unlock": "Fruktradarn",
+    "closingLine": "En karta! Men halva saknas.",
+    "points": 150
+  },
+  {
+    "id": "M18",
+    "title": "Kartan i molnen",
+    "brief": "Mira tog den andra kartbiten.",
+    "suspect": "mira",
+    "objectives": [
+      {
+        "kind": "heliScan",
+        "place": "kran",
+        "instruction": "Håll Miras lila bil i sikte."
+      },
+      {
+        "kind": "land",
+        "place": "kaj",
+        "instruction": "Landa där pilen blinkar."
+      },
+      {
+        "kind": "chaseCar",
+        "place": "fyr",
+        "instruction": "Följ bilen mot fyren."
+      },
+      {
+        "kind": "radio",
+        "place": "fyr",
+        "instruction": "Be patrullen blockera utfarten."
+      },
+      {
+        "kind": "cuff",
+        "place": "fyr",
+        "instruction": "Fånga Mira."
+      },
+      {
+        "kind": "collect",
+        "place": "fyr",
+        "instruction": "Hämta den andra kartbiten."
+      }
+    ],
+    "unlock": "Lila vindstrimmor",
+    "closingLine": "Kartbitarna passar ihop!",
+    "points": 150
+  },
+  {
+    "id": "M19",
+    "title": "Hemliga gången",
+    "brief": "Kartan visar en väg under kajen.",
+    "suspect": "nisse",
+    "objectives": [
+      {
+        "kind": "match",
+        "place": "kaj",
+        "instruction": "Sätt ihop de två kartbitarna."
+      },
+      {
+        "kind": "bikeTrail",
+        "place": "lager",
+        "instruction": "Följ pilarna genom gränden."
+      },
+      {
+        "kind": "code",
+        "place": "lager",
+        "instruction": "Välj låsets tre symboler."
+      },
+      {
+        "kind": "chaseFoot",
+        "place": "fabrik",
+        "instruction": "Följ Nisse genom gången."
+      },
+      {
+        "kind": "cuff",
+        "place": "fabrik",
+        "instruction": "Fånga Nisse vid fabriken."
+      }
+    ],
+    "unlock": "Fabriksnyckel",
+    "closingLine": "Någon packar frukt här inne.",
+    "points": 150
+  },
+  {
+    "id": "M20",
+    "title": "Den stora durianjakten",
+    "brief": "Hela Solstad luktar strumpa. Stoppa fruktmaskinen!",
+    "suspect": "durian",
+    "objectives": [
+      {
+        "kind": "circuit",
+        "place": "fabrik",
+        "instruction": "Stäng av maskinen med tre rör."
+      },
+      {
+        "kind": "dodge",
+        "place": "kaj",
+        "instruction": "Ducka undan frukterna på kajen."
+      },
+      {
+        "kind": "heliScan",
+        "place": "bro",
+        "instruction": "Spana efter den gröna bilen."
+      },
+      {
+        "kind": "land",
+        "place": "scen",
+        "instruction": "Landa på parkens platta."
+      },
+      {
+        "kind": "chaseCar",
+        "place": "torg",
+        "instruction": "Följ bilen till torget."
+      },
+      {
+        "kind": "mat",
+        "place": "station",
+        "instruction": "Stoppa bilen vid stationen."
+      },
+      {
+        "kind": "cuff",
+        "place": "station",
+        "instruction": "Fånga Dynamitdurian."
+      },
+      {
+        "kind": "return",
+        "place": "station",
+        "instruction": "Ta emot stadens tack."
+      }
+    ],
+    "unlock": "Gyllene polismärke",
+    "closingLine": "Solstad doftar bullar igen!",
+    "points": 150
+  }
+]

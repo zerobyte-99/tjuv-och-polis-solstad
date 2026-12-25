@@ -1,0 +1,75 @@
+{
+  "initial": {
+    "points": 120,
+    "resources": 90,
+    "safety": 95
+  },
+  "dispatch": {
+    "firstSeconds": 22,
+    "intervalSeconds": [
+      52,
+      83
+    ],
+    "offerSeconds": 32,
+    "collapseSeconds": 10,
+    "chaseSeconds": 125,
+    "caught": {
+      "points": 120,
+      "resources": 5,
+      "safety": 7
+    },
+    "escaped": {
+      "points": 0,
+      "resources": -8,
+      "safety": -5
+    }
+  },
+  "officer": {
+    "hearts": 3,
+    "walkMps": 5.7,
+    "stinkSeconds": 10,
+    "stinkMps": 2.36,
+    "invulnerableSeconds": 2
+  },
+  "armor": [
+    {
+      "name": "Utan",
+      "mass": 1,
+      "speed": 1,
+      "acceleration": 1,
+      "hp": 100
+    },
+    {
+      "name": "Lätt",
+      "mass": 1.25,
+      "speed": 0.85,
+      "acceleration": 0.8,
+      "hp": 160
+    },
+    {
+      "name": "Tungt",
+      "mass": 1.65,
+      "speed": 0.65,
+      "acceleration": 0.55,
+      "hp": 250
+    }
+  ],
+  "vehicles": {
+    "car": {
+      "speedMps": 14,
+      "accelMps2": 8
+    },
+    "bike": {
+      "speedMps": 16,
+      "accelMps2": 10
+    },
+    "heli": {
+      "speedMps": 18,
+      "accelMps2": 9
+    }
+  },
+  "turbo": {
+    "speed": 1.1,
+    "acceleration": 1.15
+  }
+}

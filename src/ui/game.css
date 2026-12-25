@@ -1,0 +1,174 @@
+/* Additions to the approved prototype styling. */
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#81d1fb;font:900 28px Barlow,system-ui;color:#112c50;z-index:20}
+#error{z-index:30}
+.hp span.lost svg{fill:none;color:#ffffff70}
+.nav .resume{background:#dbeaff}
+.stationUse{position:absolute;left:50%;transform:translateX(-50%);bottom:98px}
+.stationUse button{font-size:19px;min-height:56px}
+#ctx{display:contents}
+#ctx>*{pointer-events:auto}
+#ctx>.aim,#ctx>.stink,#ctx>.again{pointer-events:none}
+.aim.edge:after{display:none}
+.small-stick{width:clamp(96px,15vmin,130px)}
+.pad{grid-template-columns:repeat(3,auto);direction:rtl}
+.pad button{direction:ltr}
+.goal{display:flex;align-items:center;gap:9px;border:0;box-shadow:var(--drop);line-height:1.15;max-width:min(46%,560px);width:max-content}
+.goal .arrow{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;color:#ffd73b;transition:transform .15s}
+.goal .arrow svg{width:28px;height:28px;stroke-width:3}
+.stink{top:150px}
+.stink b{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#3f7a1f;color:#fff}
+.again{position:absolute;inset:35% 0 auto;margin:auto;width:max-content;background:#fffefa;color:#112c50;font:900 34px Barlow;padding:18px 28px;border-radius:24px;box-shadow:var(--drop)}
+.tip{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fffefa;border:3px solid #ffcb30;border-radius:18px;padding:6px 8px 6px 12px;box-shadow:var(--drop);width:max-content;max-width:min(430px,70%);z-index:2;line-height:1.2}
+.tip svg{width:30px;height:30px;color:#1261df}
+.tip button{min-width:48px;min-height:48px;flex-shrink:0;padding:8px}
+.tip-move{left:0;bottom:190px;transform:none}
+.cover{z-index:5}
+.cover.soft{background:#08244755;backdrop-filter:none}
+.box.wide{width:min(860px,100%)}
+.box.mapbox{width:min(640px,100%)}
+.mapbox .bigmap{width:min(100%,58dvh)}
+.box .row .circle{width:48px;height:48px}
+.box .row h2{flex:1;margin-right:8px}
+.box .row .beacon{margin-right:10px}
+.box>.flex button{min-height:52px}
+.stolen{margin:8px 0 0!important}
+.warn{background:#fff0c9;border-radius:12px;padding:9px 12px}
+.task{font-size:18px}
+.beacon.steady{animation:none}
+.menu{grid-template-columns:repeat(3,1fr)}
+.menu button{min-height:66px}
+.menu button svg{width:28px;height:28px}
+.help,.medals,.list{list-style:none;padding:0;margin:10px 0}
+.help li,.medals li{display:flex;gap:10px;align-items:center;margin:8px 0;line-height:1.25}
+.help svg{width:34px;height:34px;color:#1261df}
+.demo{height:74px;width:74px;margin:auto;border-radius:50%;background:#102e5273;position:relative}
+.demo i{position:absolute;width:34px;height:34px;left:20px;top:20px;border-radius:50%;background:#fff;box-shadow:0 4px #8da7c3;animation:drag 2.4s infinite}
+@keyframes drag{25%{translate:0 -20px}50%{translate:20px 0}75%{translate:-20px 0}}
+.medals{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.medals li{opacity:.55;font-size:14px}
+.medals li.got{opacity:1}
+.medals li.got svg{color:#f2a900;fill:#ffd23f}
+.list li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #dbe6f2}
+.list svg{width:16px;height:16px;color:#f2a900}
+.range{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;margin:10px 0}
+.range input{width:100%;height:48px}
+.chipset button{min-height:48px}
+.officers{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:9px;margin:14px 0}
+.officers .option{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:18px;min-height:112px;justify-content:center}
+.officers .face svg{width:64px;height:64px}
+.option.locked{background:#e5e9ef;opacity:.75}
+.option.chosen{box-shadow:inset 0 0 0 4px #1261df}
+.cases{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.case{width:100%;justify-content:flex-start;text-align:left;padding:9px 11px;background:#e9f1fb;min-height:62px;box-shadow:0 3px #cddcec;gap:10px}
+.case .num{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#112c50;color:#fff;flex-shrink:0}
+.case .what{flex:1;line-height:1.15}
+.case small{display:block;font-weight:600;color:#486381;margin-top:3px}
+.case.locked{opacity:.65}
+.case.done{background:#e0f7ea}
+.case svg{order:3}
+.pic{width:64px;height:72px;color:#112c50}
+.pattern .pic{width:88px;height:100px}
+.row3{display:flex;justify-content:center;gap:14px}
+.row3 span{border-radius:16px;padding:4px;border:4px solid transparent}
+.row3 span.now{border-color:#ff7b32}
+.row3 span.ok{opacity:.4}
+.row3 .pic,.pattern.row3 .pic{width:62px;height:62px}
+.clue.play span{animation:light .6s ease both}
+.clue.hide,.pattern.hide{visibility:hidden}
+@keyframes light{0%{opacity:.15;scale:.7}45%{opacity:1;scale:1.15}100%{opacity:1;scale:1}}
+.options{margin:14px 0 6px;display:flex;gap:10px;justify-content:center}
+.options .option{align-items:center;min-height:88px;min-width:64px;cursor:pointer}
+.options .option.hinted,.circuit .hinted{box-shadow:0 0 0 4px #20b36b}
+.options .option.guided,.circuit .guided{box-shadow:0 0 0 6px #ffb300;animation:pulse 1s infinite}
+.taps{display:flex;justify-content:center;gap:8px;min-height:44px;align-items:center}
+.taps .pic{width:38px;height:40px}
+.ducks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:#bfe8ff;border-radius:18px;padding:14px}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#112c50}
+.options .option b{font-size:30px}
+.circuit{display:grid;grid-template-columns:repeat(3,84px);grid-auto-rows:84px;justify-content:center;gap:4px;margin:10px 0}
+.circuit .pic{width:76px;height:76px}
+.circuit .tile{padding:2px;min-width:0;min-height:0}
+.circuit .tile.right{outline:3px solid #20b36b55}
+.party{display:flex;justify-content:center;gap:12px;color:#f2a900}
+.party svg{width:34px;height:34px;fill:#ffd23f;animation:hop .9s ease infinite}
+.party svg:nth-child(even){animation-delay:.3s}
+@keyframes hop{50%{translate:0 -10px;rotate:18deg}}
+.scene{display:flex;justify-content:center;align-items:center;gap:22px;margin:12px 0}
+.scene .face svg{width:72px;height:72px}
+.scene .gift,.scene .thief{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#dff6e8;animation:hop 1.3s ease 3}
+.scene .thief{background:#f0e0fb}
+.scene svg{width:38px;height:38px}
+.closing{font-size:21px;font-weight:800;text-align:center}
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+.cards span{display:flex;gap:6px;align-items:center;background:#fff0c9;border-radius:10px;padding:6px 9px;font-size:13px}
+.shop .stat.three{display:flex;flex-direction:column;gap:6px;margin:0;background:none}
+.shop .stat.three .track{grid-column:span 2}
+.shop .stat.three>div+div .track i{background:#23b889}
+.compare{display:flex;flex-direction:column;font-size:12px;color:#486381;margin:5px 0 0!important;line-height:1.35}
+.shop h3 small{font-weight:600;color:#486381}
+.split button,.chipset button{min-height:48px}
+.split.extra{margin-top:10px}
+.swatches{flex-wrap:wrap}
+.swatches button{width:48px;height:48px}
+body.calm *{animation:none!important;transition:none!important}
+body.calm .clue.play span{opacity:1}
+@media(max-width:740px),(max-height:550px){
+.circle{width:48px;height:48px}
+.pad button{width:58px;height:54px}
+.tip{font-size:14px}
+.stink{top:124px}
+.menu{grid-template-columns:repeat(3,1fr);gap:8px}
+}
+@media(max-width:610px) and (orientation:portrait){
+.pill.points{padding:8px}
+.profile strong{display:none}
+.right{gap:4px}
+.pad{grid-template-columns:repeat(2,auto);gap:6px}
+.pad button{width:clamp(52px,15vw,64px);height:54px}
+.mid{bottom:auto;top:auto;bottom:196px;left:8px;transform:none;flex-direction:row}
+.goal{left:0;top:122px;max-width:70%}
+.stink{top:182px}
+.tip,.tip-move{left:50%;transform:translateX(-50%);bottom:262px;max-width:94%}
+.stationUse{bottom:150px}
+.small-stick{bottom:128px}
+.nav{bottom:0}
+.medals{grid-template-columns:1fr}
+.circuit{grid-template-columns:repeat(3,76px);grid-auto-rows:76px}
+.circuit .pic{width:68px;height:68px}
+.pattern .pic{width:70px;height:82px}
+.options{gap:7px}
+.options .pic{width:52px;height:64px}
+}
+@media(max-height:520px){
+.nav button,.nav .gold{min-height:48px;font-size:15px}
+.nav .gold{font-size:17px}
+.tip{bottom:64px;max-width:46%}
+.tip-move{left:122px;bottom:0;transform:none;max-width:34%}
+.stationUse{bottom:66px}
+.pad{grid-template-columns:repeat(3,auto);gap:6px}
+.goal{top:0;left:50%;transform:translateX(-50%);max-width:34%}
+.goal{top:56px}
+.stink{top:auto;bottom:118px}
+.box{max-height:calc(100dvh - 16px)}
+.box h2{font-size:21px}
+.box.puzzle p{margin:4px 0}
+.puzzle .pattern{padding:6px}
+.puzzle .pattern .pic{width:54px;height:62px}
+.puzzle .options{margin:8px 0 2px}
+.puzzle .options .option{min-height:64px;padding:6px}
+.puzzle .options .pic{width:44px;height:52px}
+.circuit{grid-template-columns:repeat(3,64px);grid-auto-rows:64px}
+.circuit .pic{width:56px;height:56px}
+}
+/* Every control is at least 48 px, at every size. */
+#app button,#ui button,#veil button,#hud button{min-height:48px;min-width:48px}
+/* Messages sit above the controls, never over the officer or the vehicle. */
+.note{top:auto;bottom:180px}
+body:has(#veil .cover) .note{top:8px;bottom:auto}
+@media(max-width:610px) and (orientation:portrait){.note{top:auto;bottom:330px}}
+@media(max-height:520px){
+.note{top:auto;bottom:122px;max-width:44%;font-size:14px;padding:8px 12px}
+.shop .stat.three{flex-direction:row;gap:8px;font-size:12px}
+.shop .stat.three>div{flex:1;display:flex;flex-direction:column}
+}
