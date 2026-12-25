@@ -16,7 +16,7 @@ export const makeCars = () => Array.from({ length: 16 }, (_, i) => make(i, ['red
 export const makePeople = () => Array.from({ length: 44 }, (_, i) => make(i, ['walker', 'walker', 'walker', 'stroller', 'walker', 'cyclist', 'walker', 'walker'][i % 8], loopFor(i * 7 + (i >> 4), i % 2 ? 7.6 : -7.6).map(p => ({ x: p.x, z: p.z })), i % 8 === 5 ? 3.6 : 1.1 + (i % 3) * 0.2))
 
 export interface Threat extends Vec { car: boolean }
-export function stepCars(cars: Mover[], threats: Threat[], siren: Vec | null, dt: number) {
+export function stepCars(cars: Mover[], threats: Threat[], sirens: Vec[], dt: number) {
   for (const c of cars) {
     const goal = c.loop[c.leg]
     const dx = goal.x - c.x, dz = goal.z - c.z, d = Math.hypot(dx, dz)
@@ -31,7 +31,7 @@ export function stepCars(cars: Mover[], threats: Threat[], siren: Vec | null, dt
       const ax = o.x - c.x, az = o.z - c.z, ahead = ax * fx + az * fz
       if (ahead > 0 && ahead < 7 && Math.abs(ax * fz - az * fx) < 1.6 && (ahead > 4 || o.id < c.id)) want = 0
     }
-    const yielding = !!siren && Math.hypot(siren.x - c.x, siren.z - c.z) < 26
+    const yielding = sirens.some(v => Math.hypot(v.x - c.x, v.z - c.z) < 26)
     if (yielding) want *= 0.35
     c.off += ((yielding ? 2.1 : 0) - c.off) * Math.min(1, dt * 3)
     c.speed += Math.max(-14 * dt, Math.min(4 * dt, want - c.speed))

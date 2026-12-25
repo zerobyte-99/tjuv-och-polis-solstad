@@ -8,10 +8,10 @@ function circle(p: T.Object3D, r: number, color: string, opacity = 0.35, y = 0.0
   const f = new T.Mesh(new T.CircleGeometry(r * 0.82, 40), flat(color, opacity * 0.5))
   for (const x of [m, f]) { x.rotation.x = -pi / 2; x.position.y = y; x.geometry.userData.own = true; p.add(x) }
 }
-export function civilianCar(p: T.Object3D, look: string) {
+export function civilianCar(p: T.Object3D, look: string, tallBody = false) {
   const g = group(p)
-  const body: Record<string, string> = { red: C.red, yellow: '#eda925', mint: C.mint, bus: '#ff8b38', mail: '#f2cf1d', taxi: '#2e3648', van: '#7b93b8', icecream: '#ff9fc0', kalle: '#2d6fd0', nisse: '#3f9d78', mira: '#8a3fc8', bosse: '#a83d9e', durian: '#8fae23' }
-  const c = body[look] ?? C.red, tall = ['bus', 'mail', 'van', 'icecream'].includes(look)
+  const body: Record<string, string> = { red: C.red, yellow: '#eda925', mint: C.mint, bus: '#ff8b38', mail: '#f2cf1d', taxi: '#2e3648', van: '#7b93b8', icecream: '#ff9fc0', kalle: '#2d6fd0', nisse: '#3f9d78', mira: '#8a3fc8', bosse: '#a83d9e', durian: '#8fae23', police: '#1565e8' }
+  const c = body[look] ?? C.red, tall = tallBody || ['bus', 'mail', 'van', 'icecream'].includes(look)
   box(g, 0, 0.569, 0, 1.66, 0.814, 3.193, c, 0.213)
   box(g, 0, tall ? 1.35 : 1.029, tall ? -0.3 : 0, 1.6, tall ? 1.3 : 0.819, tall ? 2.4 : 1.913, tall ? c : C.glass, 0.22)
   if (tall) box(g, 0, 1.5, 0.92, 1.4, 0.55, 0.06, C.glass)
@@ -22,10 +22,27 @@ export function civilianCar(p: T.Object3D, look: string) {
     box(g, q * 0.6, 0.663, -1.6, 0.3, 0.12, 0.05, C.red)
   }
   if (look === 'icecream') { cyl(g, 0, 2.45, -0.4, 0.3, 0.6, '#e8b062', 0.001, 10); ball(g, 0, 2.85, -0.4, 0.34, 0.3, 0.34, '#fff3d0') }
+  if (look === 'police') for (const q of [-1, 1]) { box(g, q * 0.35, 1.58, 0, 0.6, 0.2, 0.34, q < 0 ? '#2b9fff' : '#7fd0ff', 0.06); label(g, 'POLIS', q * 0.85, 0.68, 0, 1.5, 0.34, C.white, q * pi / 2) }
   if (look === 'taxi') box(g, 0, 1.6, 0, 0.6, 0.18, 0.26, C.yellow)
   if (look === 'mail') for (const q of [-1, 1]) label(g, 'POST', q * 0.82, 1.35, -0.3, 1.3, 0.35, C.ink, q * pi / 2)
   if (look === 'durian') for (let i = 0; i < 9; i++) cyl(g, (i % 3 - 1) * 0.45, 1.6, -0.6 + Math.floor(i / 3) * 0.55, 0.001, 0.35, '#e3ee55', 0.13, 6)
   blob(g, 0, 0, 2.8, 4.6, 0.05)
+  bake(g)
+  return g
+}
+/** A motorcycle or moped, without its rider. The front points along +z. */
+export function twoWheeler(p: T.Object3D, moped: boolean, color: string) {
+  const g = group(p), r = moped ? 0.32 : 0.45
+  for (const z of [-0.8, 0.8]) { ring(g, 0, r, z, r - 0.09, 0.11, C.ink, 18).rotation.y = pi / 2; cyl(g, 0, r, z, 0.09, 0.2, C.steel).rotation.z = pi / 2 }
+  box(g, 0, moped ? 0.55 : 0.72, -0.2, 0.42, moped ? 0.38 : 0.46, 1.25, color, 0.16)
+  box(g, 0, moped ? 0.84 : 1.02, -0.42, 0.36, 0.14, 0.7, C.ink, 0.06)
+  line(g, [0, r, 0.8], [0, 1.2, 0.45], 0.07, C.steel)
+  line(g, [-0.38, 1.22, 0.45], [0.38, 1.22, 0.45], 0.045, C.ink)
+  ball(g, 0, 1.05, 0.6, 0.16, 0.14, 0.12, '#ffedb9')
+  box(g, 0, 0.7, -0.92, 0.24, 0.12, 0.08, C.red)
+  if (moped) box(g, 0, 1.0, -0.92, 0.55, 0.3, 0.42, '#b5773c', 0.05)
+  else for (const q of [-1, 1]) line(g, [q * 0.2, 0.45, -0.1], [q * 0.2, 0.5, -1.05], 0.08, C.steel)
+  blob(g, 0, 0, 1.3, 2.6, 0.05)
   bake(g)
   return g
 }

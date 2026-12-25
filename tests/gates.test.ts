@@ -111,14 +111,13 @@ describe('G05 utrustning', () => {
     const sim = city()
     sim.s.seated = false
     expect(sim.useTool('spike')).toBe(false)
-    sim.trigger('A1'); sim.accept()
-    if (sim.actor('thief')!.kind === 'car') {
-      run(sim, 0.1)
-      const z = sim.spikeZone()!
-      sim.s.pos.x = z.x; sim.s.pos.z = z.z
-      expect(sim.useTool('spike')).toBe(true)
-      expect(sim.actor('strip')!.t).toBe(15)
-    }
+    sim.trigger('A6'); sim.accept()
+    expect(sim.actor('thief')!.kind).toBe('car')
+    run(sim, 0.1)
+    const z = sim.spikeZone()!
+    sim.s.pos.x = z.x; sim.s.pos.z = z.z
+    expect(sim.useTool('spike')).toBe(true)
+    expect(sim.actor('strip')!.t).toBeCloseTo(15, 0)
   })
   it('komradion kallar en kollega och är upptagen i 20 s', () => {
     const sim = city()

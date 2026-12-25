@@ -4,7 +4,7 @@ import { buildCity, type CityView } from '../art/city'
 import { buildStation, buildGarage, type Room } from '../art/rooms'
 import { person, animatePerson, officerLooks, thiefLooks, npcLooks, type Person, type Extras } from '../art/people'
 import { vehicle, animateRig, type Rig, type Flags } from '../art/vehicles'
-import { actorModel, civilianCar, lootModel } from '../art/props'
+import { actorModel, civilianCar, lootModel, twoWheeler } from '../art/props'
 import { C, pi, group, part, box, ball, cyl, ring, line, star, bake, release, disposeCaches, fadedMaterial, vertexMaterial } from '../art/kit'
 import { badges, heightAt, secrets, type Vec } from '../world/layout'
 import { helpSpots, HELI_ALT, STORE_DOOR, type Sim } from '../sim/sim'
@@ -18,7 +18,7 @@ export function accessories(sim: Sim): Flags {
   return out
 }
 
-interface Shown { g: T.Group; sig: string; p?: Person; loot?: T.Group; x: number; z: number }
+interface Shown { g: T.Group; sig: string; p?: Person; rider?: Person; loot?: T.Group; x: number; z: number }
 export interface Pose { x: number; z: number; yaw: number; alt: number }
 
 export class View {
@@ -312,29 +312,43 @@ export class View {
       if (a.kind === 'none') continue
       alive.add(a.id)
       const loot = a.owner === 'dispatch' && a.id !== 'witness' && s.dispatch.live ? sim.call(s.dispatch.live.call).loot : a.id === 'thief' && a.kind === 'person' ? 'sack' : ''
-      const sig = a.kind + a.look + loot
+      const sig = a.kind + a.look + loot + (a.ride ?? '')
       let e = this.shown.get(a.id)
       if (e?.sig !== sig) {
         if (e) release(e.g)
         const g = group(this.cityScene)
-        let p: Person | undefined
+        let p: Person | undefined, rider: Person | undefined
         if (a.kind === 'person') {
           const look = a.look.startsWith('thief:') ? thiefLooks[a.look.slice(6)] : a.look === 'colleague' ? officerLooks[s.officer === 'sam' ? 'alex' : 'sam'] : npcLooks[a.look] ?? npcLooks.witness
           p = person(g, look)
           p.scale.multiplyScalar(1.12)
-        } else if (a.kind === 'car') civilianCar(g, a.look.slice(8))
+        } else if (a.kind === 'car' && (a.ride === 'mc' || a.ride === 'moped')) {
+          const who = a.look.slice(8)
+          twoWheeler(g, a.ride === 'moped', who === 'mira' ? '#8a3fc8' : who === 'nisse' ? '#3f9d78' : who === 'durian' ? '#8fae23' : C.red)
+          // The rider sits astride and hops off when the vehicle is stopped.
+          rider = person(g, thiefLooks[who])
+          rider.position.set(0, a.ride === 'moped' ? 0.25 : 0.42, -0.3)
+          rider.scale.setScalar(0.82)
+        } else if (a.kind === 'car') civilianCar(g, a.look.slice(8), a.ride === 'van')
         else actorModel(g, a.kind, a.look)
-        e = { g, sig, p, x: a.x, z: a.z }
+        e = { g, sig, p, rider, x: a.x, z: a.z }
         if (loot && loot !== 'sack' && (a.kind === 'car' || a.kind === 'person')) {
           e.loot = lootModel(g, loot)
-          e.loot.position.set(0, a.kind === 'car' ? 1.55 : 1.05, a.kind === 'car' ? -0.3 : 0.55)
-          e.loot.scale.setScalar(a.kind === 'car' ? 1.1 : 0.7)
+          const two = a.ride === 'mc' || a.ride === 'moped'
+          e.loot.position.set(0, two ? 1.15 : a.kind === 'car' ? 1.55 : 1.05, two ? -1.05 : a.kind === 'car' ? -0.3 : 0.55)
+          e.loot.scale.setScalar(two ? 0.6 : a.kind === 'car' ? 1.1 : 0.7)
         }
         this.shown.set(a.id, e)
       }
       e.g.position.set(a.x, heightAt(a.x, a.z) + a.y, a.z)
       e.g.rotation.y = a.kind === 'ring' && a.look !== 'zone' ? (a.look === 'airring' ? Math.sin(t * 0.6) * 0.5 : 0) : a.yaw
       if (e.p) animatePerson(e.p, t, a.speed, a.mode)
+      if (e.rider) {
+        e.rider.visible = a.mode !== 'stopped'
+        for (const leg of e.rider.userData.legs) leg.rotation.x = -1.2
+        for (const arm of e.rider.userData.arms) arm.rotation.x = -1.1
+        e.g.rotation.z = a.mode === 'stopped' ? 0.32 : 0
+      }
       if (a.kind === 'sound') (e.g.children[0].userData.waves as T.Object3D[] | undefined)?.forEach((w, i) => { const k = (t * 0.5 + i / 3) % 1; w.scale.setScalar(1 + k * 7); w.visible = true })
       if (a.kind === 'gate' || a.kind === 'trace') e.g.position.y += a.kind === 'trace' && a.look === 'cloud' ? Math.sin(t * 2 + a.data) * 0.15 : 0
       if (a.kind === 'gate') e.g.rotation.y = this.gateYaw(sim, a)

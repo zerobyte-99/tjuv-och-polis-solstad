@@ -1,5 +1,5 @@
 /** Versioned local save with validation. Storage failures never stop play. */
-import { freshState, type State, type Build, type Actor } from '../sim/state'
+import { freshState, RIDES, type State, type Build, type Actor } from '../sim/state'
 import { badges, secrets, BOUND } from '../world/layout'
 import { missionList } from '../cases/unlocks'
 import type { Vehicle } from '../game/rules'
@@ -58,7 +58,7 @@ export function validate(raw: unknown): State | null {
   s.dispatch.bag = ids(s.dispatch.bag)
   const live = (raw.dispatch as Obj | undefined)?.live
   s.dispatch.live = isObj(live) && typeof live.id === 'string' && /^A([1-9]|10)$/.test(String(live.call)) && (live.phase === 'offer' || live.phase === 'chase')
-    ? { id: live.id, call: String(live.call), phase: live.phase, left: num(live.left, 30, 0, 125), age: num(live.age, 0, 0), near: num(live.near, 0, 0), stopped: live.stopped === true }
+    ? { id: live.id, call: String(live.call), phase: live.phase, left: num(live.left, 30, 0, 125), age: num(live.age, 0, 0), near: num(live.near, 0, 0), stopped: live.stopped === true, heat: num(live.heat, 0, 0, 100), matAt: num(live.matAt, 0, 0) }
     : null
   s.cases = {}
   if (isObj(raw.cases)) for (const m of missionList) {
@@ -74,6 +74,7 @@ export function validate(raw: unknown): State | null {
   const active = missionList.find(m => m.id === raw.active)
   s.active = active && s.cases[active.id] && s.cases[active.id]!.stage < active.objectives.length ? active.id : null
   s.actors = (Array.isArray(s.actors) ? s.actors : []).filter((a): a is Actor => isObj(a) && typeof a.id === 'string' && typeof a.kind === 'string' && typeof a.look === 'string' && Number.isFinite(a.x) && Number.isFinite(a.z) && Array.isArray(a.path))
+  for (const a of s.actors) if (a.kind === 'car') a.ride = pick(a.ride, RIDES, 'car')
   s.broken = isObj(raw.broken) ? (Object.fromEntries(Object.entries(raw.broken).filter(([, v]) => typeof v === 'number')) as Record<string, number>) : {}
   if (s.dispatch.live && !s.actors.some(a => a.id === 'thief')) s.dispatch.live = null
   s.puzzle = null

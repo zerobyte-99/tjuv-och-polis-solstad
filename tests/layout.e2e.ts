@@ -31,7 +31,7 @@ async function faults(page: Page) {
 
 test('alla skärmar får plats', async ({ page, baseURL }, info) => {
   const errors = watch(page, baseURL!), found: string[] = []
-  await seed(page, savedGame(12, s => { s.collected = ['centrum0', 'park0'] }))
+  await seed(page, savedGame(12, s => { s.collected = ['centrum0', 'park0']; s.dispatch.bag = ['A7'] }))
   await page.goto('/')
   await ready(page)
   const check = async (name: string) => {
@@ -61,6 +61,8 @@ test('alla skärmar får plats', async ({ page, baseURL }, info) => {
   await click(/^Radio$/); await check('15-radio')
   await click(/Prova ett larm/); await check('16-larm')
   await click(/Jaga!/); await check('17-jakt')
+  await click(/^Kör$/); await check('17b-biljakt')
+  await expect(page.getByRole('button', { name: /Vägspärr/ })).toBeVisible()
   await menu(/^Uppdrag$/); await check('18-meny'); await back()
   expect(found).toEqual([])
   expect(errors).toEqual([])

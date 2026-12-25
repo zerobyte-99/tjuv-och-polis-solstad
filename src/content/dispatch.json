@@ -1,82 +1,12 @@
 [
-  {
-    "id": "A1",
-    "suspect": "bosse",
-    "place": "bageri",
-    "loot": "bullkorg",
-    "message": "Bosse sprang iväg med alla bullar!",
-    "escape": "foot"
-  },
-  {
-    "id": "A2",
-    "suspect": "kalle",
-    "place": "fontan",
-    "loot": "badankor",
-    "message": "Kalle har tagit parkens badankor!",
-    "escape": "foot"
-  },
-  {
-    "id": "A3",
-    "suspect": "nisse",
-    "place": "kafe",
-    "loot": "glasskassa",
-    "message": "Nisse kör iväg med glasskassan!",
-    "escape": "car"
-  },
-  {
-    "id": "A4",
-    "suspect": "durian",
-    "place": "kaj",
-    "loot": "fruktvagn",
-    "message": "Fruktvagnen är på rymmen!",
-    "escape": "car"
-  },
-  {
-    "id": "A5",
-    "suspect": "mira",
-    "place": "bad",
-    "loot": "simringar",
-    "message": "Mira smet med alla simringar!",
-    "escape": "foot"
-  },
-  {
-    "id": "A6",
-    "suspect": "bosse",
-    "place": "museum",
-    "loot": "guldhatt",
-    "message": "Bosse har snott en guldhatt!",
-    "escape": "car"
-  },
-  {
-    "id": "A7",
-    "suspect": "mira",
-    "place": "bio",
-    "loot": "popcornmaskin",
-    "message": "Mira kör iväg med våra popcorn!",
-    "escape": "car"
-  },
-  {
-    "id": "A8",
-    "suspect": "durian",
-    "place": "glass",
-    "loot": "glasslåda",
-    "message": "Vem tog all durianglass?",
-    "escape": "foot"
-  },
-  {
-    "id": "A9",
-    "suspect": "nisse",
-    "place": "post",
-    "loot": "postväska",
-    "message": "Nisse springer med postväskan!",
-    "escape": "foot"
-  },
-  {
-    "id": "A10",
-    "suspect": "kalle",
-    "place": "scen",
-    "loot": "högtalare",
-    "message": "Kalle kör iväg med högtalaren!",
-    "escape": "car"
-  }
+  {"id": "A1", "suspect": "bosse", "place": "bageri", "loot": "bullkorg", "message": "Bosse sprang iväg med alla bullar!", "escape": "foot"},
+  {"id": "A2", "suspect": "kalle", "place": "fontan", "loot": "badankor", "message": "Kalle har tagit parkens badankor!", "escape": "foot"},
+  {"id": "A3", "suspect": "nisse", "place": "kafe", "loot": "glasskassa", "message": "Nisse kör iväg på moped med glasskassan!", "escape": "car", "ride": "moped"},
+  {"id": "A4", "suspect": "durian", "place": "kaj", "loot": "fruktvagn", "message": "Fruktskåpbilen är på rymmen!", "escape": "car", "ride": "van"},
+  {"id": "A5", "suspect": "mira", "place": "bad", "loot": "simringar", "message": "Mira smet med alla simringar!", "escape": "foot"},
+  {"id": "A6", "suspect": "bosse", "place": "museum", "loot": "guldhatt", "message": "Bosse kör iväg i sin bil med en guldhatt!", "escape": "car", "ride": "car"},
+  {"id": "A7", "suspect": "mira", "place": "bio", "loot": "popcornmaskin", "message": "Mira susar iväg på motorcykel med våra popcorn!", "escape": "car", "ride": "mc"},
+  {"id": "A8", "suspect": "durian", "place": "glass", "loot": "glasslåda", "message": "Vem tog all durianglass? Någon drar iväg på motorcykel!", "escape": "car", "ride": "mc"},
+  {"id": "A9", "suspect": "nisse", "place": "post", "loot": "postväska", "message": "Nisse puttrar iväg på moped med postväskan!", "escape": "car", "ride": "moped"},
+  {"id": "A10", "suspect": "kalle", "place": "scen", "loot": "högtalare", "message": "Kalle kör iväg i skåpbil med högtalaren!", "escape": "car", "ride": "van"}
 ]

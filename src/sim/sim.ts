@@ -9,7 +9,7 @@ import { Physics, sightBlocked } from './physics'
 import { makeCars, makePeople, stepCars, stepPeople, shifted, type Mover, type Threat } from './traffic'
 import { handlers, stageCtx } from '../cases/handlers'
 import { caseById, isOpen, missionList, unlocks, type CaseId } from '../cases/unlocks'
-import { freshState, type Actor, type Build, type CaseState, type Officer, type State } from './state'
+import { freshState, type Actor, type Build, type CaseState, type Live, type Officer, type Ride, type State } from './state'
 
 export const DT = 1 / 60
 export interface Input { mx: number; mz: number; brake?: boolean }
@@ -44,6 +44,13 @@ const HELP = [
   { name: 'Hjälp vid övergångsstället', a: { x: 10, z: -10 }, b: { x: -10, z: -10 }, pick: 'Hjälp över gatan', give: 'Framme!', thanks: 'Tack för hjälpen över gatan!' },
   { name: 'Lådor på kajen', a: { x: 156, z: 62 }, b: { x: 176, z: 74 }, pick: 'Lyft lådan', give: 'Ställ lådan', thanks: 'Kajen är städad!' },
 ]
+/** Getaway vehicles. All stay below the slowest police car (heavy armour, 9.1 m/s). */
+export const rides: Record<Ride, { speed: number; name: string; the: string; rider: boolean }> = {
+  car: { speed: 8.0, name: 'bil', the: 'Bilen', rider: false },
+  van: { speed: 7.3, name: 'skåpbil', the: 'Skåpbilen', rider: false },
+  mc: { speed: 8.6, name: 'motorcykel', the: 'Motorcykeln', rider: true },
+  moped: { speed: 6.8, name: 'moped', the: 'Mopeden', rider: true },
+}
 export const helpSpots = HELP
 export const STORE_DOOR = { x: 152, z: 147.5 }
 export const uniforms = [{ name: 'Klassisk', cases: 0 }, { name: 'Reflex', cases: 4 }, { name: 'Sommar', cases: 9 }]
@@ -233,7 +240,9 @@ export class Sim {
     const s = this.s
     const threats: Threat[] = this.airborne ? [] : [{ x: s.pos.x, z: s.pos.z, car: s.seated }]
     for (const a of s.actors) if (a.kind === 'car' && a.mode !== 'stopped') threats.push({ x: a.x, z: a.z, car: true })
-    stepCars(this.cars, threats, s.siren && !this.airborne ? s.pos : null, DT)
+    const lights: Vec[] = s.siren && !this.airborne ? [s.pos] : []
+    for (const a of s.actors) if (a.kind === 'car' && a.mode === 'flee') lights.push(a)
+    stepCars(this.cars, threats, lights, DT)
     stepPeople(this.people, threats, DT)
     if (this.airborne || s.alt > 2) return
     for (const c of this.cars) {
@@ -471,10 +480,10 @@ export class Sim {
     d.seq++
     d.lastSuspect = c.suspect
     d.lastArea = districtAt(a.x, a.z)
-    d.live = { id: `L${d.seq}-${c.id}`, call: c.id, phase: 'offer', left: balance.dispatch.offerSeconds, age: 0, near: 0, stopped: false }
+    d.live = { id: `L${d.seq}-${c.id}`, call: c.id, phase: 'offer', left: balance.dispatch.offerSeconds, age: 0, near: 0, stopped: false, heat: 0, matAt: 0 }
     const car = c.escape === 'car'
     const at = car ? snap({ x: a.x + 2, z: a.z + 2 }, 'drive') : snap({ x: a.x + 2.5, z: a.z - 1 }, 'foot')
-    this.add({ id: 'thief', kind: car ? 'car' : 'person', look: (car ? 'getaway:' : 'thief:') + c.suspect, x: at.x, z: at.z, mode: 'steal', owner: 'dispatch', data: car ? 1 : 0, path: [] })
+    this.add({ id: 'thief', kind: car ? 'car' : 'person', look: (car ? 'getaway:' : 'thief:') + c.suspect, x: at.x, z: at.z, mode: 'steal', owner: 'dispatch', data: car ? 1 : 0, path: [], ...(car ? { ride: ('ride' in c ? c.ride : 'car') as Ride } : {}) })
     this.add({ id: 'witness', kind: 'person', look: 'witness', x: a.x - 2, z: a.z + 1.5, mode: 'alarm', owner: 'dispatch' })
     this.sfx('alert')
     this.events.push({ t: 'open', screen: 'offer' })
@@ -487,7 +496,7 @@ export class Sim {
     live.phase = 'chase'; live.left = balance.dispatch.chaseSeconds
     const t = this.actor('thief')!
     t.mode = 'flee'; t.path = this.fleePath(t)
-    this.sfx('radio'); this.toast('Jakten börjar! Följ den röda pricken.'); this.save()
+    this.sfx('radio'); this.toast(t.kind === 'car' ? 'Biljakt! Slå på sirenen och kör efter. Stoppa med spikmatta eller vägspärr.' : 'Jakten börjar! Följ den röda pricken.'); this.save()
   }
   private fleePath(t: Actor): Vec[] {
     const mode = t.data ? 'drive' : 'foot', from = { x: t.x, z: t.z }
@@ -528,21 +537,15 @@ export class Sim {
       return
     }
     const gap = dist(t, s.pos)
+    this.stepRoadblock(t)
     if (t.mode === 'flee') {
-      const car = t.data === 1
-      const slow = !car && (s.time % 11) > 8 ? 0.6 : 1
-      if (this.follow(t, (car ? 7.8 : 4.2) * slow)) t.path = this.fleePath(t)
-      if (car) {
-        const zone = this.actor('zone')
-        if (!zone || (!this.actor('strip') && (dist(zone, t) > 55 || dist(zone, t) < 6))) {
-          const z = this.aheadOf(t, 30)
-          this.add({ id: 'zone', kind: 'ring', look: 'zone', x: z.x, z: z.z, yaw: z.yaw, owner: 'dispatch' })
-        }
-        if (gap < 14 && !this.airborne) live.near += DT
-        for (const st of s.actors) if (st.kind === 'strip' && dist(st, t) < 3.5) { this.stopCar(t); this.remove(st.id) }
-        if (t.mode === 'flee' && live.near > 6) this.stopCar(t)
-      } else if (s.vehicle === 'bike' && s.seated && gap < 5) live.near += DT
-      if (!car && live.near > 4) { t.mode = 'surrender'; t.speed = 0; this.toast('Tjuven är andfådd. Gå ur och tryck på Fånga!') }
+      if (t.data === 1) this.stepGetaway(t, live, gap)
+      else {
+        const slow = (s.time % 11) > 8 ? 0.6 : 1
+        if (this.follow(t, 4.2 * slow)) t.path = this.fleePath(t)
+        if (s.vehicle === 'bike' && s.seated && gap < 5) live.near += DT
+        if (live.near > 4) { t.mode = 'surrender'; t.speed = 0; this.toast('Tjuven är andfådd. Gå ur och tryck på Fånga!') }
+      }
     } else if (t.mode === 'paused') {
       t.t -= DT
       if (t.t <= 0) { t.mode = 'flee'; t.path = this.fleePath(t) }
@@ -554,6 +557,88 @@ export class Sim {
     live.left -= DT
     if (live.left <= 0) this.resolve('escaped', 'timeout')
   }
+  /** A driver follows the road, loses nerve under a close siren, and runs over whatever the police laid. */
+  private stepGetaway(t: Actor, live: Live, gap: number) {
+    const s = this.s, ride = rides[t.ride ?? 'car']
+    // Commit to a long stretch of road so that a mat or a roadblock ahead is really on the way.
+    while (pathLength(t, t.path) < 90) {
+      const end = t.path[t.path.length - 1] ?? t
+      const more = this.fleePath({ ...t, x: end.x, z: end.z })
+      if (!more.length) break
+      t.path.push(...more)
+    }
+    if (s.siren && s.seated && !this.airborne && gap < 16) live.heat = Math.min(100, live.heat + DT * 100 / 18)
+    else live.heat = Math.max(0, live.heat - DT * 3)
+    this.follow(t, ride.speed * (1 - live.heat * 0.003))
+    // The police car bumps into the getaway instead of driving through it.
+    if (s.seated && !this.airborne && gap < 2.6 && gap > 0.01) {
+      const p = this.physics.move(s.pos, (s.pos.x - t.x) / gap * (2.6 - gap), (s.pos.z - t.z) / gap * (2.6 - gap), 0.8)
+      s.pos.x = p.x; s.pos.z = p.z; s.speed *= 0.92
+    }
+    const zone = this.actor('zone')
+    if (zone) {
+      const d = dist(zone, t)
+      if (d < 8) zone.data = 1
+      if (!this.actor('strip') && !this.actor('mate') && ((zone.data && d > 10) || d > 90)) this.remove('zone')
+    } else {
+      const z = this.aheadOf(t, 45)
+      this.add({ id: 'zone', kind: 'ring', look: 'zone', x: z.x, z: z.z, yaw: z.yaw, owner: 'dispatch' })
+    }
+    for (const st of s.actors) if (st.kind === 'strip' && dist(st, t) < 3.5) { this.stopCar(t); this.remove(st.id); return }
+    if (live.heat >= 100) this.stopCar(t)
+  }
+  private stepRoadblock(t: Actor) {
+    const s = this.s, live = s.dispatch.live!, block = this.actor('block'), mate = this.actor('mate')
+    if (mate) {
+      mate.t -= DT
+      if (mate.t <= 0) {
+        this.remove('mate')
+        const zone = this.actor('zone')
+        if (zone && t.mode === 'flee') {
+          this.add({ id: 'strip', kind: 'strip', look: 'strip', x: zone.x, z: zone.z, yaw: zone.yaw, t: 20, owner: 'sim' })
+          this.sfx('strip'); this.toast('Spikmattan ligger framme!')
+        }
+      }
+    }
+    if (!block) return
+    block.t -= DT
+    if (t.mode === 'flee' && t.kind === 'car' && dist(t, block) < 5) {
+      this.stopCar(t)
+      live.heat = 0
+      this.toast(`${rides[t.ride ?? 'car'].the} tvärstannade framför vägspärren! Gå fram och tryck på Fånga.`)
+    }
+    if (block.t <= 0) { this.remove('block'); this.remove('blockman') }
+  }
+  /** The fleeing road vehicle, if the current incident has one. */
+  getaway(): Actor | null {
+    const t = this.actor('thief')
+    return this.s.dispatch.live?.phase === 'chase' && t?.kind === 'car' && t.mode === 'flee' ? t : null
+  }
+  /** A colleague runs out and lays the mat ahead, so the child can keep driving. */
+  callMat() {
+    const s = this.s, live = s.dispatch.live, t = this.getaway(), zone = this.actor('zone')
+    if (!live || !t || !zone) { this.toast('Ingen bil att stoppa just nu.'); return false }
+    if (s.time < live.matAt) { this.toast(`Kollegan hämtar en ny matta. Vänta ${Math.ceil(live.matAt - s.time)} sekunder.`); return false }
+    if (this.actor('strip') || this.actor('mate')) return false
+    if (dist(zone, t) < 18) { this.remove('zone'); const z = this.aheadOf(t, 45); this.add({ id: 'zone', kind: 'ring', look: 'zone', x: z.x, z: z.z, yaw: z.yaw, owner: 'dispatch' }) }
+    const at = this.actor('zone')!, side = 7.5
+    live.matAt = s.time + 20
+    this.add({ id: 'mate', kind: 'person', look: 'colleague', x: at.x + Math.cos(at.yaw) * side, z: at.z - Math.sin(at.yaw) * side, yaw: at.yaw - Math.PI / 2, mode: 'run', t: 1.5, owner: 'dispatch' })
+    this.sfx('radio'); this.toast('Kollegan: ”Jag lägger spikmattan längre fram!”')
+    return true
+  }
+  /** A second police car across the road ahead. The driver has to reach it to be stopped. */
+  callRoadblock() {
+    const s = this.s, t = this.getaway()
+    if (!t) return false
+    if (s.time < s.radioAt) { this.toast(`Radion är upptagen i ${Math.ceil(s.radioAt - s.time)} sekunder.`); return false }
+    s.radioAt = s.time + 20
+    const at = this.aheadOf(t, 40)
+    this.add({ id: 'block', kind: 'car', look: 'getaway:police', x: at.x, z: at.z, yaw: at.yaw + Math.PI / 2, mode: 'stopped', t: 25, owner: 'dispatch' })
+    this.add({ id: 'blockman', kind: 'person', look: 'colleague', x: at.x + Math.sin(at.yaw) * 2.6, z: at.z + Math.cos(at.yaw) * 2.6, yaw: at.yaw + Math.PI, mode: 'wave', owner: 'dispatch' })
+    this.sfx('radio'); this.toast('Kollegan: ”Vägspärr längre fram. Kör efter!”')
+    return true
+  }
   stopCar(car: Actor) {
     car.mode = 'stopped'; car.speed = 0; car.path = []
     if (car.owner === 'dispatch') this.remove('zone')
@@ -561,7 +646,9 @@ export class Sim {
     this.add({ id: car.id + 'out', kind: 'person', look: car.look.replace('getaway:', 'thief:'), x: out.x, z: out.z, mode: 'surrender', owner: car.owner })
     if (car.owner === 'dispatch' && this.s.dispatch.live) this.s.dispatch.live.stopped = true
     this.sfx('stop')
-    this.toast('Bilen stannade! Gå fram till tjuven och tryck på Fånga.')
+    this.remove('mate'); this.remove('blockman'); this.remove('block')
+    this.toast(`${rides[car.ride ?? 'car'].the} stannade! Gå fram till tjuven och tryck på Fånga.`)
+    this.save()
   }
   /** The person who can be arrested right now, if any. */
   suspectActor(): Actor | null {
@@ -595,7 +682,7 @@ export class Sim {
   canArrest(t: Actor) { return this.onFoot && dist(t, this.s.pos) <= 2.4 && !sightBlocked(this.s.pos, t) }
   arrest(): boolean {
     const t = this.suspectActor()
-    if (!t) { this.toast('Tjuven kör fortfarande. Stoppa bilen först.'); return false }
+    if (!t) { this.toast('Tjuven kör fortfarande. Stoppa fordonet först.'); return false }
     if (this.canArrest(t)) return this.captured(t)
     const s = this.s
     if (s.seated && !this.airborne && s.vehicle !== 'heli' && dist(t, s.pos) < 9 && Math.abs(s.speed) < 3 && (t.mode !== 'flee')) {
@@ -624,14 +711,16 @@ export class Sim {
     const s = this.s
     if (tool === 'radio') return this.radio()
     if (tool === 'cuffs') { if (this.suspectActor() || this.actor('thief')) return this.arrest(); this.toast('Ingen tjuv i närheten.'); return false }
-    if (s.seated) { this.toast('Gå ur fordonet först.'); return false }
+    if (tool === 'spike' && s.seated && this.getaway()) return this.callMat()
+    if (s.seated && !(tool === 'spray' && this.riderInReach())) { this.toast('Gå ur fordonet först.'); return false }
     if (tool === 'spike') {
       const zone = this.spikeZone()
-      if (!zone || dist(s.pos, zone) > 10) { this.toast('Lägg mattan i en grön zon vid en bil som flyr.'); return false }
+      if (!zone || dist(s.pos, zone) > 10) { this.toast('Lägg mattan i en grön zon framför den som flyr.'); return false }
       this.add({ id: 'strip', kind: 'strip', look: 'strip', x: zone.x, z: zone.z, yaw: zone.yaw, t: 15, owner: 'sim' })
       this.sfx('strip'); this.toast('Mattan ligger. Backa till trottoaren!')
       return true
     }
+    if (this.sprayRider()) return true
     if (s.time < s.sprayAt) { this.toast(`Vänta ${Math.ceil(s.sprayAt - s.time)} sekunder.`); return false }
     s.sprayAt = s.time + 7
     this.sfx('spray')
@@ -642,10 +731,26 @@ export class Sim {
     } else this.toast('Puff! Ingen var tillräckligt nära.')
     return true
   }
+  /** A rider on two wheels sits in the open: a puff makes them sneeze and pull over. */
+  riderInReach(): Actor | null {
+    const t = this.getaway()
+    return t && rides[t.ride ?? 'car'].rider && !this.airborne && dist(t, this.s.pos) <= 3.5 ? t : null
+  }
+  private sprayRider() {
+    const s = this.s, t = this.riderInReach()
+    if (!t || s.time < s.sprayAt) return false
+    s.sprayAt = s.time + 7
+    this.add({ id: 'puff', kind: 'puff', look: 'spray', x: t.x, z: t.z, y: 1.4, t: 0.8, owner: 'sim' })
+    this.sfx('spray'); this.sfx('sneeze')
+    this.stopCar(t)
+    this.toast('Atjo! Föraren måste stanna. Fånga nu!')
+    return true
+  }
   /** Green road zone for the strip: the scripted one, or the road just ahead of a fleeing car. */
   spikeZone(): (Vec & { yaw: number }) | null {
     const fixed = this.actor('zone')
     if (fixed) return fixed
+    if (this.s.dispatch.live) return null
     const car = this.actor('thief')
     if (car?.kind !== 'car' || car.mode !== 'flee') return null
     return this.aheadOf(car, 24)
@@ -661,6 +766,7 @@ export class Sim {
   }
   radio() {
     const s = this.s
+    if (this.getaway()) return this.callRoadblock()
     if (s.time < s.radioAt) { this.toast(`Radion är upptagen i ${Math.ceil(s.radioAt - s.time)} sekunder.`); return false }
     const c = s.active ? stageCtx(this) : null
     const caseTarget = c?.o.kind === 'radio' ? anchors[c.o.place] : null
@@ -683,9 +789,9 @@ export class Sim {
       const t = this.actor('thief')
       const moving = t && t.mode === 'flee'
       if (moving && s.time % 1 < DT) a.path = findPath(a, t, 'foot')
-      const arrived = this.follow(a, 8) || (!!moving && dist(a, t) < 4) || a.t < 2
+      const arrived = this.follow(a, 8) || (!!moving && dist(a, t) < 4) || (a.t < 2 && !moving)
       a.t -= DT
-      if (!arrived) return
+      if (!arrived) { if (a.t <= 0) this.remove('colleague'); return }
       a.mode = 'arrived'; a.t = 7; a.speed = 0
       this.sfx('radio')
       if (s.active) { const c = stageCtx(this); if (c.o.kind === 'radio') { handlers.radio.assisted!(this, c); return } }
@@ -846,7 +952,10 @@ export class Sim {
       out.push({ id: 'exit', label: heli ? (s.landing ? 'Avbryt' : 'Landa') : 'Gå ur', icon: heli ? 'heli' : 'walk' })
       out.push({ id: 'siren', label: 'Siren', icon: 'siren' })
       out.push({ id: 'brake', label: 'Broms', icon: 'brake' })
-      out.push({ id: 'horn', label: 'Tuta', icon: 'volume' })
+      if (this.getaway()) {
+        out.push({ id: 'mat', label: 'Spikmatta', icon: 'spike' })
+        out.push({ id: 'block', label: 'Vägspärr', icon: 'shield' })
+      } else out.push({ id: 'horn', label: 'Tuta', icon: 'volume' })
       if (s.hp[s.vehicle] <= 0) out.push({ id: 'tow', label: 'Bärgning', icon: 'wrench' })
     } else {
       if (near) out.push({ id: 'enter', label: near === 'heli' ? 'Flyg' : 'Kör', icon: near })
@@ -861,6 +970,7 @@ export class Sim {
     const s = this.s, live = s.dispatch.live
     if (live?.phase === 'offer') return { label: 'Larm!', icon: 'radio' }
     if (live) {
+      if (s.seated && this.riderInReach()) return { label: 'Spraya', icon: 'spray' }
       const t = this.suspectActor()
       if (t && dist(t, s.pos) < (s.seated ? 9 : 4)) return { label: 'Fånga', icon: 'cuffs' }
       if (this.onFoot && this.actor('thief')?.kind === 'car' && !live.stopped) { const z = this.spikeZone(); if (z && dist(z, s.pos) < 10) return { label: 'Spikmatta', icon: 'spike' } }
@@ -893,6 +1003,8 @@ export class Sim {
     else if (id === 'siren') { s.siren = !s.siren }
     else if (id === 'horn') this.sfx('horn' + s.builds[s.vehicle].horn)
     else if (id === 'tow') this.tow()
+    else if (id === 'mat') this.callMat()
+    else if (id === 'block') this.callRoadblock()
     else if (id === 'tools') this.events.push({ t: 'open', screen: 'tools' })
     else if (id === 'use') this.interact()
   }
@@ -918,6 +1030,7 @@ export class Sim {
     if (live?.phase === 'offer') return this.events.push({ t: 'open', screen: 'offer' })
     if (label === 'Fånga' && live) return this.arrest()
     if (label === 'Spikmatta' && live) return this.useTool('spike')
+    if (label === 'Spraya' && live) return this.useTool('spray')
     if (s.active) {
       const c = stageCtx(this)
       if (handlers[c.o.kind].interact?.(this, c)) return

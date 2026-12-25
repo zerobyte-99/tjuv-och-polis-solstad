@@ -109,7 +109,13 @@ export async function play(page: Page, until: RegExp, steer: (dirs: string[], br
     const use = seen.acts.use ?? '', g = seen.goal
     let dirs: string[] = [], brake = false
     const flying = 'exit' in seen.acts && /Landa|Avbryt/.test(seen.acts.exit)
-    if (g) {
+    if ('block' in seen.acts && g) {
+      // A getaway is on the move: siren on, follow the route, and ask for a roadblock and a mat in turn.
+      if (await page.locator('[data-a="act:siren"][aria-pressed="false"]').count()) await press('siren')
+      else await press(Math.floor(Date.now() / 9000) % 2 ? 'mat' : 'block')
+      dirs = g.dist > 7 ? directions(g.dx, g.dz) : []
+      brake = g.dist <= 7
+    } else if (g) {
       const heli = kind === 'land' || kind === 'heliScan' || kind === 'airCollect'
       const car = kind === 'chaseCar', bike = kind === 'bikeTrail'
       const toward = directions(g.dx, g.dz)
@@ -132,7 +138,7 @@ export async function play(page: Page, until: RegExp, steer: (dirs: string[], br
       } else if (flying) {
         if (g.dist < 9) { brake = true; await press('exit') } else dirs = seen.acts.exit === 'Avbryt' ? [] : toward
       } else if (seen.ride !== 'foot') {
-        if (g.dist < 25 || kind !== null) await press('exit')
+        if (g.dist < (kind === null ? 9 : 25) || kind !== null) await press('exit')
         else dirs = toward
       } else {
         dirs = g.dist > 0.6 ? toward : []

@@ -6,10 +6,10 @@ import { drawMap } from './map'
 import { accessories, type View } from '../view/view'
 import { paints, paintNames } from '../art/vehicles'
 import { missionList, caseById, isOpen, lockReason, unlocks, type CaseId } from '../cases/unlocks'
-import { officerNames, officerUnlock, vehicleNames, uniforms, type Sim } from '../sim/sim'
+import { officerNames, officerUnlock, vehicleNames, uniforms, rides, type Sim } from '../sim/sim'
 import { badges, secrets, districtNames, placeNames, suspectNames, type District, type PlaceId } from '../world/layout'
 import { speak, type Sound } from '../audio/audio'
-import type { Officer, Build } from '../sim/state'
+import type { Officer, Build, Ride } from '../sim/state'
 import type { Vehicle } from '../game/rules'
 
 export interface Host { sim: Sim; view: View; sound: Sound; saveNow(): void; reset(): void }
@@ -170,7 +170,7 @@ export class UI {
     if (!g) return
     const live = s.dispatch.live
     let label = g.label
-    if (live) label = live.phase === 'offer' ? `Nytt larm · ${Math.ceil(live.left)} s` : `${g.label} · ${Math.ceil(live.left)} s`
+    if (live) label = live.phase === 'offer' ? `Nytt larm · ${Math.ceil(live.left)} s` : `${g.label} · ${Math.ceil(live.left)} s${sim.getaway() && live.heat >= 1 ? ` · Stopp ${Math.floor(live.heat)}%` : ''}`
     else if (s.active) label = g.label === 'Helikoptern' || g.label === 'Motorcykeln' ? `Gå till ${g.label.toLowerCase()}` : caseById(s.active).objectives[s.cases[s.active]!.stage].instruction
     text('goalText', `${label} · ${Math.ceil(g.dist)} m`)
     // Screen direction of the next waypoint, relative to the camera.
@@ -183,7 +183,7 @@ export class UI {
     const W = innerWidth, H = innerHeight
     let px = q.behind ? W - q.x : q.x, py = q.behind ? H : q.y
     const off = px < 40 || px > W - 40 || py < (H < 520 ? 100 : 190) || py > H - 150
-    px = Math.max(70, Math.min(W - 70, px)); py = Math.max(H < 520 ? 105 : 195, Math.min(H - (H < 520 ? 120 : W < 610 ? 300 : 180), py))
+    px = Math.max(70, Math.min(W - 70, px)); py = Math.max(H < 520 ? 150 : W < 610 ? 250 : 195, Math.min(H - (H < 520 ? 120 : W < 610 ? 300 : 180), py))
     const r = $('#ui').getBoundingClientRect()
     aim.style.left = `${px - r.left}px`; aim.style.top = `${py - r.top}px`
     aim.className = 'aim' + (live ? '' : ' task')
@@ -253,7 +253,7 @@ export class UI {
       case 'offer': {
         if (!live) return
         const c = sim.call(live.call)
-        this.modal(`Larm vid ${placeNames[c.place as PlaceId].toLowerCase()}!`, `${bigmap}<div class="transmit">${ic('radio')}<div><b>POLISRADIO · ${suspectNames[c.suspect].toUpperCase()}</b>${c.message}</div></div><p class="stolen">Stulet: <strong>${c.loot}</strong></p><div class="legend"><b>▲ Du</b><strong>● Tjuven</strong></div><div class="flex">${btn('decline', 'Avstå')}${btn('accept', 'Jaga! +120', 'star', 'gold', 'data-focus')}</div><div class="counter">Jaga: +120 poäng, +5 resurser, +7 trygghet.<br>Avstå eller vänta ut larmet: −8 resurser, −5 trygghet · <span id="ttl">${Math.ceil(live.left)}</span> s</div>`, 'dispatch')
+        this.modal(`Larm vid ${placeNames[c.place as PlaceId].toLowerCase()}!`, `${bigmap}<div class="transmit">${ic('radio')}<div><b>POLISRADIO · ${suspectNames[c.suspect].toUpperCase()}</b>${c.message}</div></div><p class="stolen">Stulet: <strong>${c.loot}</strong> · Flyr ${'ride' in c ? `med ${rides[c.ride as Ride].name}` : 'till fots'}</p><div class="legend"><b>▲ Du</b><strong>● Tjuven</strong></div><div class="flex">${btn('decline', 'Avstå')}${btn('accept', 'Jaga! +120', 'star', 'gold', 'data-focus')}</div><div class="counter">Jaga: +120 poäng, +5 resurser, +7 trygghet.<br>Avstå eller vänta ut larmet: −8 resurser, −5 trygghet · <span id="ttl">${Math.ceil(live.left)}</span> s</div>`, 'dispatch')
         $('.dispatch .row').insertAdjacentHTML('afterbegin', `<span class="beacon ${s.settings.reducedMotion ? 'steady' : ''}">${ic('siren')}</span>`)
         return
       }
@@ -271,6 +271,7 @@ export class UI {
           <li>${ic('car')}<span><b>Tryck på bilen.</b> Gå nära och tryck Kör eller Flyg. Tangent E.</span></li>
           <li>${ic('brake')}<span><b>Broms.</b> Håll inne för att stanna och sedan backa. Skift på dator.</span></li>
           <li>${ic('cuffs')}<span><b>Fånga.</b> Stanna bilen, gå nära tjuven och tryck Fånga. Tangent F.</span></li>
+          <li>${ic('spike')}<span><b>Biljakt.</b> Slå på sirenen och häng efter. Tryck Spikmatta eller Vägspärr för att stoppa. Mot motorcykel och moped går det också att spraya nära.</span></li>
           <li>${ic('radio')}<span><b>Radio.</b> Tangent R. Karta: M. Siren: mellanslag. Tuta: H. Paus: Esc.</span></li>
           <li>${ic('rotate')}<span><b>Titta runt.</b> Dra i bilden. Rulla för att zooma.</span></li>
           <li>${ic('pin')}<span><b>Du får välja själv!</b> Du måste inte ta något uppdrag.</span></li></ul>
@@ -285,7 +286,7 @@ export class UI {
       case 'characters':
         return this.modal('Välj polis', `<div class="officers">${(Object.keys(officerNames) as Officer[]).map(o => sim.officerOpen(o) ? btn('officer:' + o, portrait(o) + `<span>${officerNames[o]}</span>`, '', `option ${s.officer === o ? 'chosen' : ''}`, `aria-pressed="${s.officer === o}"`) : `<div class="option locked">${ic('lock')}<span>${officerNames[o]}</span><small>Lös ${officerUnlock[o]} uppdrag</small></div>`).join('')}</div><h3>Uniform</h3><div class="split">${uniforms.map((u, i) => sim.doneCount() >= u.cases ? btn('uniform:' + i, u.name, '', s.uniform === i ? 'chosen' : '', `aria-pressed="${s.uniform === i}"`) : btn('note:Lös ' + u.cases + ' uppdrag för att få uniformen ' + u.name + '.', u.name, 'lock', 'locked', 'aria-disabled="true"')).join('')}</div><p class="small">Alla poliser är lika snabba och starka.</p>${back}`)
       case 'tools':
-        return this.modal('Utrustning', `<div class="menu">${btn('tool:cuffs', 'Handbojor', 'cuffs', '', 'data-focus')}${btn('tool:radio', 'Komradio', 'radio')}${btn('tool:spike', 'Spikmatta', 'spike')}${btn('tool:spray', 'Pepparspray', 'spray')}</div><p class="small">Handbojor: nära tjuven. Spikmatta: i en grön zon. Pepparspray: en ofarlig puff i spelet.</p>${back}`)
+        return this.modal('Utrustning', `<div class="menu">${btn('tool:cuffs', 'Handbojor', 'cuffs', '', 'data-focus')}${btn('tool:radio', 'Komradio', 'radio')}${btn('tool:spike', 'Spikmatta', 'spike')}${btn('tool:spray', 'Pepparspray', 'spray')}</div><p class="small">Handbojor: nära tjuven. Spikmatta: i en grön zon, eller be en kollega medan du kör. Pepparspray: en ofarlig puff i spelet, stoppar också den som kör motorcykel eller moped.</p>${back}`)
       case 'cases': return this.cases()
       case 'brief': {
         const m = caseById(this.arg), cs = s.cases[m.id]

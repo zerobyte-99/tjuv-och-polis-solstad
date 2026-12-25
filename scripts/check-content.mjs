@@ -26,6 +26,7 @@ assert.equal(calls.length,10)
 for(const a of calls){
  unique(ids,a.id);place(a.place)
  assert(Object.hasOwn(suspects,a.suspect)&&a.message&&a.loot&&['car','foot'].includes(a.escape))
+ assert(a.escape==='car'?['car','van','mc','moped'].includes(a.ride):a.ride===undefined,a.id+' ride')
 }
 assert.deepEqual(new Set(calls.map(x=>x.suspect)),new Set(Object.keys(suspects)))
 assert.equal(balance.officer.stinkSeconds,10)

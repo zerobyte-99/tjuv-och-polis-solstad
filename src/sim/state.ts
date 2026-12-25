@@ -8,9 +8,13 @@ export interface Build {
   paint: number; style: 0|1|2; armor: 0|1|2; turbo: boolean; lightbar: 0|1|2; trim: 0|1|2; decal: 0|1|2; horn: 0|1|2|3
   lamps: boolean; flag: boolean; radar: boolean; duck: boolean; extraA: boolean; extraB: boolean
 }
+export const RIDES = ['car', 'van', 'mc', 'moped'] as const
+export type Ride = (typeof RIDES)[number]
 export interface Actor {
   id: string; kind: string; look: string; x: number; z: number; y: number; yaw: number
   mode: string; t: number; speed: number; path: Vec[]; owner: 'case'|'dispatch'|'help'|'sim'; data: number
+  /** Getaway vehicle for actors of kind car. */
+  ride?: Ride
 }
 export type PuzzleType = 'print'|'tread'|'fingerprint'|'match'|'count'|'sequence'|'circuit'|'code'
 export interface Puzzle {
@@ -24,6 +28,9 @@ export interface CaseState {
 }
 export interface Live {
   id: string; call: string; phase: 'offer'|'chase'; left: number; age: number; near: number; stopped: boolean
+  /** 0-100: how close the siren has come to making a driver give up. */
+  heat: number
+  matAt: number
 }
 export interface State {
   v: 1; seed: number; time: number; scene: Scene; officer: Officer; uniform: 0|1|2; storeOpen: boolean
