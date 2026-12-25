@@ -27,3 +27,10 @@ Browser playthroughs (M01/M09/M20, touch portrait), screenshots of all states, g
 - Written, not yet all run: tests/play.e2e.ts (M01/M09/M20 + spontaneous call, keyboard), layout.e2e.ts, touch.e2e.ts, perf.e2e.ts, helpers. Run with PW_GPU=nvidia in the background (they exceed 10 min foreground limit). Stop any orphaned `vite preview` on 4173 that you started before rerunning.
 - WebKit: host (26.04) lacks system libs; plan: run webkit project inside local mcr.microsoft.com/playwright:v1.65.1-noble with its own browsers dir in scratch, against the built container.
 - README.md rewritten; public/licenses/rapier.txt added. REPORT.md still to write.
+
+## 2026-12-25: verifierad version pushad
+- Chromium 40/40 mot containern, WebKit 4/4, vitest 89/89, ren klon OK. REPORT.md skriven. G11 delvis (återhämtningsskärm ej granskad, ingen mobil hårdvara).
+- Publik kopia: github.com/zerobyte-99/tjuv-och-polis-solstad. Pusha bara när användaren ber om det.
+
+## Nästa (användarens önskemål)
+Tjuvar i fordon (bil, motorcykel med flera), stoppa dem med polisens verktyg, mer biljakt.

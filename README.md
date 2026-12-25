@@ -72,4 +72,4 @@ BASE_URL=http://127.0.0.1:4567 npm run test:e2e   # mot containern
 | `src/content/` | Uppdrag, larm, platser och balansvärden (data) |
 | `reference/` | Den godkända förlagan. Ingår inte i produktionsbygget |
 
-Arbetsläge och testresultat står i [PROGRESS.md](PROGRESS.md). Slutverifieringen pågår fortfarande, så betrakta spelet som en förhandsversion. Typsnitt och bibliotek har sina licenser i `public/`.
+Testresultat, mätningar och kända begränsningar står i [REPORT.md](REPORT.md). Spelet är testat i emulering, inte på fysiska telefoner. Typsnitt och bibliotek har sina licenser i `public/`.
