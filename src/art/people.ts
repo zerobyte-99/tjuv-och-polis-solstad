@@ -83,6 +83,7 @@ export function person(p: T.Object3D, look: Look & { prop?: string; mask?: strin
     ball(head, q * 0.49, -0.02, 0, 0.104, 0.15, 0.11, s)
     box(head, q * 0.455, 0.135, 0.1, 0.11, 0.34, 0.34, hair, 0.05)
     if (look.mask) box(head, q * 0.2, -0.01, 0.43, 0.36, 0.2, 0.04, look.mask, 0.02)
+    box(head, q * 0.185, 0.098, 0.452, 0.15, 0.036, 0.024, look.mask ? '#271d2d' : '#3d2a22', 0.01).rotation.z = q * (look.mask ? 0.22 : -0.08)
     ball(head, q * 0.185, -0.018, 0.455, 0.047, 0.069, 0.024, look.mask ? C.white : '#271d2d', 8)
     ball(head, q * 0.176, 0.01, 0.475, 0.014, 0.017, 0.007, look.mask ? '#271d2d' : C.white, 8)
     ball(head, q * 0.275, -0.115, 0.414, 0.071, 0.037, 0.018, '#ec8268', 8)

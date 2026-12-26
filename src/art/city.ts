@@ -1,17 +1,21 @@
 /** Builds Solstad from the same layout data that drives collision, routing and the map. */
 import * as T from 'three'
-import { C, pi, group, box, ball, cyl, ring, line, star, shield, label, blob, bake } from './kit'
+import { C, pi, group, box, ball, cyl, ring, line, star, shield, label, blob, bake, textured, clump } from './kit'
+import { applyGroundFinish } from './finish'
 import { SIZE, ROADS, city, surfaceAt, heightAt, roadDistance, districtAt, anchors, pads, secrets, type Solid, type Tree } from '../world/layout'
 
 const CHUNK = 88
 const chunkOf = (x: number, z: number) => Math.min(4, Math.max(0, Math.floor((x + SIZE / 2) / CHUNK))) + 5 * Math.min(4, Math.max(0, Math.floor((z + SIZE / 2) / CHUNK)))
 
-const surfaceColor = { road: '#556885', walk: '#d0d5d3', grass: '#91d56a', sand: '#f6dc97', stone: '#c3d2c4', water: '#2fa9e8' }
+// The order is the ground shader's aKind.
+const surfaceColor = { road: '#4c586c', walk: '#c9cdc9', grass: '#7cbf58', sand: '#efd394', stone: '#b9c6b9', water: '#2793d4' }
+const kinds = Object.keys(surfaceColor)
 const groundMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })
+applyGroundFinish(groundMaterial)
 function ground(scene: T.Scene) {
   const color = new T.Color(), step = 2, n = CHUNK / step
   for (let cz = 0; cz < 5; cz++) for (let cx = 0; cx < 5; cx++) {
-    const pos: number[] = [], col: number[] = []
+    const pos: number[] = [], col: number[] = [], kind: number[] = []
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = -SIZE / 2 + cx * CHUNK + i * step, z = -SIZE / 2 + cz * CHUNK + j * step
       const s = surfaceAt(x + 1, z + 1)
@@ -21,11 +25,13 @@ function ground(scene: T.Scene) {
       for (const [dx, dz] of [[0, 0], [0, 2], [2, 0], [2, 0], [0, 2], [2, 2]]) {
         pos.push(x + dx, y(x + dx, z + dz), z + dz)
         col.push(color.r * shade, color.g * shade, color.b * shade)
+        kind.push(kinds.indexOf(s))
       }
     }
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3))
+    g.setAttribute('aKind', new T.Float32BufferAttribute(kind, 1))
     g.computeVertexNormals()
     g.userData.own = true
     const m = new T.Mesh(g, groundMaterial)
@@ -57,7 +63,17 @@ function building(p: T.Object3D, s: Solid): T.Group {
   else if (s.kind === 'tent') { const t = cyl(g, 0, h / 2, 0, 0.01, h, c, w * 0.62, 4); t.rotation.y = pi / 4; box(g, 0, 0.8, d * 0.4, 1.2, 1.5, 0.2, C.ink, 0.2) }
   else {
     // Houses, shops and public buildings share the friendly facade from the approved prototype.
-    box(g, 0, h / 2, 0, w, h, d, c, 0.142)
+    const seed = Math.abs(Math.round(s.x * 3 + s.z * 5))
+    box(g, 0, h / 2, 0, w, h, d, textured(c, seed % 5 < 2 ? 2 : 1), 0.142)
+    // Cornice, drainpipes and things on the roof.
+    box(g, 0, h - 0.22, 0, w + 0.16, 0.16, d + 0.16, C.white, 0.03)
+    for (const q of [-1, 1]) cyl(g, q * (w / 2 + 0.06), h / 2, d / 2 - 0.25, 0.07, h - 0.3, C.steel, 0.07, 8)
+    if (s.kind !== 'school' && s.kind !== 'museum' && s.kind !== 'kiosk') {
+      box(g, -w * 0.24, h + 0.6, -d * 0.18, 1.3, 0.55, 1, '#c9d0d6', 0.08)
+      cyl(g, -w * 0.24, h + 0.89, -d * 0.18, 0.34, 0.06, C.ink)
+      if (seed % 2) box(g, w * 0.26, h + 0.85, -d * 0.24, 0.7, 1.1, 0.7, textured('#a9583f', 2))
+      else { box(g, w * 0.22, h + 0.45, d * 0.1, 1.7, 0.2, 1.2, '#306080', 0.03); cyl(g, w * 0.3, h + 0.75, -d * 0.2, 0.14, 0.8, C.steel, 0.14, 8) }
+    }
     box(g, 0, h + 0.062, 0, w + 0.33, 0.293, d + 0.31, C.white, 0.068)
     box(g, 0, h + 0.239, 0, w - 0.21, 0.19, d - 0.21, '#557da2', 0.05)
     box(g, 0, 0.324, 0, w + 0.1, 0.63, d + 0.1, C.white)
@@ -67,12 +83,21 @@ function building(p: T.Object3D, s: Solid): T.Group {
       const span = dir ? d : w, half = (dir ? w : d) / 2
       for (let i = -span / 2 + 1.3; i < span / 2 - 0.8; i += 2.5) for (let y = 3.4; y < h - 0.55; y += 2) {
         box(side, i, y, half + 0.04, 1.25, 1.3, 0.1, C.white)
-        box(side, i, y + 0.05, half + 0.11, 1.05, 1.1, 0.05, '#4d9ac4')
+        box(side, i, y + 0.05, half + 0.11, 1.05, 1.1, 0.05, '#3f7fa8')
+        box(side, i, y + 0.05, half + 0.15, 0.07, 1.1, 0.03, C.white)
+        box(side, i, y + 0.2, half + 0.15, 1.05, 0.06, 0.03, C.white)
+        box(side, i, y + 0.74, half + 0.09, 1.45, 0.13, 0.18, '#dfe2dc')
+        const pick = Math.abs(Math.round(i * 4 + y * 7 + seed + dir * 3 + q)) % 7
+        if (pick === 0) box(side, i - 0.3, y + 0.12, half + 0.14, 0.34, 0.92, 0.02, '#f2c98a')
+        if (pick === 3) { box(side, i, y - 0.56, half + 0.2, 1.1, 0.2, 0.24, '#8a5524'); for (let k = -2; k <= 2; k++) ball(side, i + k * 0.22, y - 0.42, half + 0.22, 0.12, 0.12, 0.12, k % 2 ? '#e8507a' : '#3f9e4f', 7) }
         box(side, i, y - 0.7, half + 0.1, 1.4, 0.14, 0.28, C.white)
       }
     }
     box(g, 0, 1.082, d / 2 + 0.08, w * 0.86, 2.168, 0.181, '#275e85')
     for (let j = -1; j < 2; j++) box(g, j * w * 0.28, 1.142, d / 2 + 0.164, w * 0.23, 1.83, 0.112, '#69bddd')
+    for (let j = -1; j < 2; j++) { box(g, j * w * 0.28, 1.142, d / 2 + 0.225, 0.08, 1.83, 0.03, C.white); box(g, j * w * 0.28, 1.62, d / 2 + 0.225, w * 0.23, 0.07, 0.03, C.white) }
+    box(g, 0, 0.09, d / 2 + 0.5, w * 0.86, 0.18, 0.7, '#9aa3a8', 0.03)
+    for (const j of [-1, 1]) box(g, j * w * 0.14, 1.05, d / 2 + 0.24, 0.09, 0.3, 0.06, C.yellow, 0.02)
     for (let i = 0; i < 10; i++) box(g, (i - 4.5) * w * 0.094, 2.42, d / 2 + 0.55, w * 0.095, 0.17, 1.15, i % 2 ? C.white : s.kind === 'station' ? C.blue : c === '#ee9676' ? '#2a9d8f' : C.red, 0.031).rotation.x = 0.29
     if (s.sign) lab(s.sign, Math.min(h - 0.7, 3.5), d / 2 + 0.32, Math.min(6, w * 0.8), 0.8)
     if (s.kind === 'station') { shield(g, -4.6, 5.6, d / 2 + 0.3, 1.2); shield(g, 4.6, 5.6, d / 2 + 0.3, 1.2); for (const q of [-1, 1]) { box(g, q * 9, h + 1, 0, 0.8, 1.4, 0.8, C.blue, 0.2); ball(g, q * 9, h + 2, 0, 0.5, 0.5, 0.5, '#57dafa') } }
@@ -89,10 +114,13 @@ function tree(p: T.Object3D, t: Tree) {
   g.scale.setScalar(t.s)
   if (t.palm) {
     cyl(g, 0, 1.6, 0, 0.17, 3.2, '#b57b42', 0.26, 7)
-    for (let i = 0; i < 6; i++) { const leaf = group(g, 0, 3.2, 0); leaf.rotation.y = i; ball(leaf, 1, -0.1, 0, 1.2, 0.12, 0.35, '#3fb06a', 8).rotation.z = -0.3 }
+    for (let i = 0; i < 6; i++) { const leaf = group(g, 0, 3.2, 0); leaf.rotation.y = i; ball(leaf, 1, -0.1, 0, 1.2, 0.12, 0.35, textured(i % 2 ? '#3fb06a' : '#57bd5c', 3), 8).rotation.z = -0.3 }
   } else {
     cyl(g, 0, 1.05, 0, 0.175, 2.1, '#975634', 0.26, 7)
-    for (const [x, y, z, r, c] of [[0, 2.91, 0, 1.21, '#45b760'], [-0.78, 2.4, 0, 0.94, '#77c84e'], [0.64, 2.48, 0.4, 0.89, '#22a773'], [0.29, 3.54, 0, 0.74, '#9bda4e']] as const) ball(g, x, y, z, r, r * 1.1, r, c, 9)
+    const green = ['#3f9e4f', '#5fb247', '#2c8a5c', '#84bf42']
+    const seed = Math.abs(Math.round(t.x * 7 + t.z * 3))
+    for (const [i, [x, y, z, r]] of ([[0, 2.9, 0, 1.15], [-0.8, 2.45, 0.1, 0.85], [0.75, 2.5, 0.4, 0.82], [0.3, 3.55, 0, 0.78], [-0.45, 3.3, -0.35, 0.7], [0.15, 2.45, -0.8, 0.78], [-0.15, 2.6, 0.75, 0.66]] as const).entries()) clump(g, x, y, z, r, green[(seed + i * 3) % 4], (seed + i) % 4)
+    for (const q of [-1, 1]) line(g, [0, 1.6, 0], [q * 0.6, 2.4, q * 0.15], 0.07, '#8a5030')
   }
   blob(g, 0, 0, 4, 3.4, 0.1)
 }
@@ -112,6 +140,14 @@ export function buildCity(scene: T.Scene): CityView {
   for (const x of ROADS) for (const z of ROADS) for (const q of [-1, 1]) for (let n = -4; n <= 4; n += 2) {
     box(at(x, z), x + n, heightAt(x + n, z + q * 7.5) + 0.06, z + q * 7.5, 0.9, 0.02, 2, C.white).castShadow = false
     box(at(x, z), x + q * 7.5, heightAt(x + q * 7.5, z + n) + 0.06, z + n, 2, 0.02, 0.9, C.white).castShadow = false
+  }
+  // Kerbstones along the roads.
+  for (const r of ROADS) for (let t = -182; t < 184; t += 4) {
+    if (ROADS.some(o => Math.abs(t - o) < 10)) continue
+    for (const q of [-1, 1]) {
+      box(at(r + q * 6.1, t), r + q * 6.1, heightAt(r + q * 6.1, t) + 0.06, t, 0.24, 0.14, 3.94, '#e3e5e0').castShadow = false
+      box(at(t, r + q * 6.1), t, heightAt(t, r + q * 6.1) + 0.06, r + q * 6.1, 3.94, 0.14, 0.24, '#e3e5e0').castShadow = false
+    }
   }
   // Fruit store door and the treasure behind it.
   box(at(152, 149), 152, 0.1, 148.2, 3.4, 0.2, 2.4, '#d89a55')

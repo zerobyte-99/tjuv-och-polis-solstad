@@ -6,6 +6,7 @@ import { person, animatePerson, officerLooks, thiefLooks, npcLooks, type Person,
 import { vehicle, animateRig, type Rig, type Flags } from '../art/vehicles'
 import { actorModel, civilianCar, lootModel, twoWheeler } from '../art/props'
 import { C, pi, group, part, box, ball, cyl, ring, line, star, bake, release, disposeCaches, fadedMaterial, vertexMaterial } from '../art/kit'
+import { environment, backdrop } from '../art/sky'
 import { badges, heightAt, secrets, type Vec } from '../world/layout'
 import { helpSpots, HELI_ALT, STORE_DOOR, type Sim } from '../sim/sim'
 import { shifted } from '../sim/traffic'
@@ -29,9 +30,11 @@ export class View {
   garageSpin = -0.7
   reducedMotion = false
   private cityScene = new T.Scene()
+  private env: T.WebGLRenderTarget | null = null
   private cityView: CityView
   private room: { scene: T.Scene; sig: string; station?: Room; word?: T.Object3D; hero?: Person; rig?: Rig } | null = null
   private sun = this.light(this.cityScene, 34)
+  private readonly sunOffset = new T.Vector3(-12, 32, 14)
   private hero: Person | null = null
   private heroSig = ''
   private rigs: Partial<Record<Vehicle, { rig: Rig; sig: string }>> = {}
@@ -60,8 +63,21 @@ export class View {
     this.renderer.setPixelRatio(Math.min(1.6, devicePixelRatio))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
-    this.cityScene.background = new T.Color('#84dafa')
-    this.cityScene.fog = new T.Fog('#b1e3ff', 70, 215)
+    this.renderer.toneMapping = T.NeutralToneMapping
+    this.renderer.toneMappingExposure = 1.04
+    this.env = environment(this.renderer)
+    this.lit(this.cityScene)
+    this.sun.shadow.mapSize.set(2048, 2048)
+    // A restored context has lost the rendered sky, so draw it again.
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (!this.quality) return
+      this.env?.dispose()
+      this.env = environment(this.renderer)
+      if (this.quality > 1) this.lit(this.cityScene)
+      if (this.room) this.lit(this.room.scene)
+    })
+    this.cityScene.background = backdrop('#4f9fe8', '#cfe9fb')
+    this.cityScene.fog = new T.Fog('#c3e2f6', 75, 225)
     this.cityView = buildCity(this.cityScene)
     for (const b of badges) { const g = group(this.cityScene, b.x, heightAt(b.x, b.z) + 1.1, b.z); star(g, 0, 0, 0, 0.55, C.yellow); ring(g, 0, 0, 0.06, 0.8, 0.06, C.white, 24); bake(g); this.badgeModels.set(b.id, g) }
     for (const x of secrets) { const g = group(this.cityScene, x.x, heightAt(x.x, x.z), x.z); box(g, 0, 0.35, 0, 0.8, 0.7, 0.6, '#8a35a6', 0.1); box(g, 0, 0.74, 0, 0.85, 0.14, 0.65, C.yellow, 0.05); bake(g); this.badgeModels.set(x.id, g) }
@@ -91,18 +107,23 @@ export class View {
   }
 
   private light(scene: T.Scene, extent: number) {
-    const sun = new T.DirectionalLight('#fff0d6', 1.9)
+    const sun = new T.DirectionalLight('#ffe8c2', 2.6)
     sun.position.set(-7, 14, 9)
     sun.castShadow = true
     Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 90 })
     sun.shadow.mapSize.set(1024, 1024)
     sun.shadow.normalBias = 0.03
     sun.shadow.bias = -0.0003
-    scene.add(sun, sun.target, new T.HemisphereLight('#fffaff', '#b5d2f3', 1.6))
-    const rim = new T.DirectionalLight('#aff8ff', 0.9)
+    scene.add(sun, sun.target, new T.HemisphereLight('#dbeaff', '#a39a86', 1.05))
+    const rim = new T.DirectionalLight('#aff8ff', 0.45)
     rim.position.set(3, 5, -5)
     scene.add(rim)
     return sun
+  }
+
+  private lit(scene: T.Scene) {
+    scene.environment = this.env?.texture ?? null
+    scene.environmentIntensity = 0.55
   }
 
   resize(w: number, h: number) {
@@ -131,6 +152,7 @@ export class View {
     const scene = new T.Scene()
     scene.background = new T.Color(s.scene === 'garage' ? '#234b78' : '#84dafa')
     this.light(scene, 14)
+    if (this.quality > 1) this.lit(scene)
     this.room = { scene, sig }
     if (s.scene === 'station') {
       this.room.station = buildStation(scene, sim)
@@ -382,8 +404,13 @@ export class View {
     this.camera.position.copy(this.camPos)
     this.camera.lookAt(this.look)
     this.camera.updateProjectionMatrix()
-    this.sun.position.set(pose.x - 12, ground + 32, pose.z + 14)
-    this.sun.target.position.set(pose.x, ground, pose.z)
+    // Move the shadow camera in whole texels, so that edges do not crawl while driving.
+    const forward = this.sunOffset.clone().normalize(), right = new T.Vector3(0, 1, 0).cross(forward).normalize(), up = forward.clone().cross(right)
+    const texel = 68 / this.sun.shadow.mapSize.x, at = new T.Vector3(pose.x, ground, pose.z)
+    const snap = (axis: T.Vector3) => { const v = at.dot(axis); at.addScaledVector(axis, Math.round(v / texel) * texel - v) }
+    snap(right); snap(up)
+    this.sun.position.copy(at).add(this.sunOffset)
+    this.sun.target.position.copy(at)
     // Fade only the buildings that stand between the camera and the officer.
     for (const b of this.cityView.buildings) {
       let hide = false
@@ -405,6 +432,12 @@ export class View {
     if (this.slow < 90 || !this.quality) return
     this.slow = 0
     this.quality--
+    // The first step down drops reflections and halves the shadow map.
+    this.cityScene.environment = null
+    if (this.room) this.room.scene.environment = null
+    this.sun.shadow.mapSize.set(1024, 1024)
+    this.sun.shadow.map?.dispose()
+    this.sun.shadow.map = null
     this.renderer.setPixelRatio(this.quality ? Math.min(1, devicePixelRatio) : 0.7)
     if (!this.quality) { this.renderer.shadowMap.enabled = false; this.sun.castShadow = false }
     this.renderer.setSize(innerWidth, innerHeight, false)
@@ -417,6 +450,8 @@ export class View {
   dispose() {
     for (const scene of [this.cityScene, this.room?.scene]) scene?.traverse(o => { const m = o as T.Mesh; if (m.isMesh) m.geometry.dispose() })
     disposeCaches()
+    this.env?.dispose()
+    ;(this.cityScene.background as T.Texture).dispose()
     this.renderer.dispose()
   }
 }

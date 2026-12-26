@@ -1,7 +1,8 @@
 /** Procedural toy-style geometry. Static parts are baked into one vertex-coloured mesh to keep draw calls low. */
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { applyFinish, finishFor, type Finish } from './finish'
 
 export const pi = Math.PI, TAU = Math.PI * 2
 export const C = { white: '#fbfbf4', ink: '#122642', steel: '#50637a', navy: '#0a3466', blue: '#116bff', yellow: '#ffe24b', glass: '#163a56', red: '#f34147', mint: '#16ab97' }
@@ -11,11 +12,39 @@ const mats = new Map<string, T.MeshStandardMaterial>()
 const textures = new Map<string, T.CanvasTexture>()
 export const vertexMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0.03 })
 export const fadedMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false })
+applyFinish(vertexMaterial); applyFinish(fadedMaterial)
 
 export function mat(c: string | T.Material): T.Material {
   if (typeof c !== 'string') return c
   let m = mats.get(c)
-  if (!m) mats.set(c, (m = new T.MeshStandardMaterial({ color: c, roughness: 0.66 })))
+  if (!m) {
+    const [gloss, metal] = finishFor(c)
+    mats.set(c, (m = new T.MeshStandardMaterial({ color: c, roughness: 0.66 - gloss * 0.52, metalness: metal * 0.7 })))
+    m.userData.finish = finishFor(c)
+  }
+  return m
+}
+/** A colour with procedural detail: 1 plaster, 2 brick, 3 leaves. */
+export function textured(c: string, detail: number): T.Material {
+  const key = c + '/' + detail
+  let m = mats.get(key)
+  if (!m) { mats.set(key, (m = new T.MeshStandardMaterial({ color: c, roughness: 0.82 }))); m.userData.finish = [0, 0, detail] }
+  return m
+}
+/** An irregular clump of foliage. */
+export function clump(p: T.Object3D, x: number, y: number, z: number, r: number, c: string, variant: number) {
+  const m = mesh(p, geometry('clump' + variant, () => {
+    const source = new T.IcosahedronGeometry(1, 1)
+    source.deleteAttribute('uv'); source.deleteAttribute('normal')
+    const g = mergeVertices(source), at = g.getAttribute('position')
+    for (let i = 0; i < at.count; i++) {
+      const k = 1 + 0.2 * Math.sin(at.getX(i) * 7 + variant * 2) * Math.cos(at.getY(i) * 5 + variant) + 0.12 * Math.sin(at.getZ(i) * 11)
+      at.setXYZ(i, at.getX(i) * k, at.getY(i) * k, at.getZ(i) * k)
+    }
+    g.computeVertexNormals()
+    return g
+  }), textured(c, 3), x, y, z)
+  m.scale.set(r, r * 1.05, r)
   return m
 }
 function geometry<G extends T.BufferGeometry>(key: string, make: () => G): G {
@@ -150,13 +179,22 @@ export function bake(g: T.Group): T.Group {
     const sources = list.map(m => {
       const source = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
       source.applyMatrix4(inverse.clone().multiply(m.matrixWorld))
-      const n = source.getAttribute('position').count, colors = new Float32Array(n * 3)
-      tint.copy((m.material as T.MeshStandardMaterial).color)
-      for (let i = 0; i < n; i++) colors.set([tint.r, tint.g, tint.b], i * 3)
+      const n = source.getAttribute('position').count
+      let colors = source.getAttribute('color') as T.BufferAttribute | undefined
+      let surf = source.getAttribute('aSurf') as T.BufferAttribute | undefined
+      const baked = m.material === vertexMaterial || m.material === fadedMaterial
+      if (!baked || !colors || !surf) {
+        const material = m.material as T.MeshStandardMaterial, finish = (material.userData.finish as Finish | undefined) ?? [0, 0, 0]
+        tint.copy(material.color)
+        colors = new T.BufferAttribute(new Float32Array(n * 3), 3)
+        surf = new T.BufferAttribute(new Float32Array(n * 3), 3)
+        for (let i = 0; i < n; i++) { colors.setXYZ(i, tint.r, tint.g, tint.b); surf.setXYZ(i, ...finish) }
+      }
       const out = new T.BufferGeometry()
       out.setAttribute('position', source.getAttribute('position'))
       out.setAttribute('normal', source.getAttribute('normal'))
-      out.setAttribute('color', new T.BufferAttribute(colors, 3))
+      out.setAttribute('color', colors)
+      out.setAttribute('aSurf', surf)
       m.removeFromParent()
       return out
     })
