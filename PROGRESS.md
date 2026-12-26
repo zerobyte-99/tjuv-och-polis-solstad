@@ -35,3 +35,8 @@ Browser playthroughs (M01/M09/M20, touch portrait), screenshots of all states, g
 ## Nästa (användarens önskemål)
 Klart 2026-12-25: tjuvar i bil, skåpbil, motorcykel och moped; spikmatta/vägspärr/spray/siren. Chromium 44/44, WebKit 4/4, vitest 114/114.
 Kvar: mät 60 fps på dator på en ledig maskin; riktig mobil; återhämtningsskärmen i bild.
+
+## Grafik och barnens önskemål (klart, 2026-12-26)
+Grafikuppgradering (art/finish.ts, art/sky.ts), spray/durianprutt saktar in, stortjuvar (var 10–15:e larm + M14/M19/M20), fångstanimationer (art/party.ts).
+vitest 139/139, Chromium 46/46, WebKit 4/4. Containern på 4567 kör denna version. Inte pushad: fråga användaren.
+Kvar: 60 fps på dator (snitt ca 54), riktig mobil.

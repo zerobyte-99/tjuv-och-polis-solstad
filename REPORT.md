@@ -6,9 +6,9 @@ Version 0.2.0, verifierad 2026-12-25. Testad i emulering och på en stationär d
 
 | Körning | Resultat |
 |---|---|
-| `npm ci` i en ren klon, `npm run test`, `npm run build` | 114 av 114 enhetstester, innehållskontroll, typkontroll och bygge gick igenom |
-| `docker compose build --no-cache`, `up --wait`, `smoke`, `restart`, `smoke` | Godkänt: frisk, 0.0.0.0:4567, `OK /healthz, Swedish index and 2 linked assets` före och efter omstart |
-| Webbläsartester i Chromium mot containern | 44 av 44 på 1366×768, 390×844, 844×390, 360×800, 768×1024 och 1920×1080, inklusive M01, M09, M20, larm, biljakt på bil, skåpbil, motorcykel och moped, touch och prestanda |
+| `npm ci` i en ren klon, `npm run test`, `npm run build` | 139 av 139 enhetstester, innehållskontroll, typkontroll och bygge gick igenom |
+| `docker compose build`, `up --wait`, `smoke`, `restart`, `smoke` | Godkänt: frisk, 0.0.0.0:4567, `OK /healthz, Swedish index and 2 linked assets` före och efter omstart |
+| Webbläsartester i Chromium mot containern | 46 av 46 på 1366×768, 390×844, 844×390, 360×800, 768×1024 och 1920×1080, inklusive M01, M09, M20, larm, biljakt på bil, skåpbil, motorcykel och moped, stortjuv till fots och på motorcykel, touch och prestanda |
 | WebKit (start och layout, i Playwright-containern v1.65.1) | 4 av 4 |
 
 ## Arkitektur
@@ -23,7 +23,7 @@ Prototypen är ersatt. En deterministisk simulering i 60 Hz (`src/sim`, `src/cas
 | G02 | Godkänd i simulering | `world.test`: alla 26 platser nås till fots i en följd med riktig kollision, helikoptern landar vid var och en, gränserna håller. `nav.test`: körnätet hänger ihop. Alla platser har inte besökts med bil i webbläsare |
 | G03 | Godkänd | Spontant larm (`play.e2e`, tidsräknaren förkortad i ett förberett sparat spel), ”Prova ett larm” (`start.e2e`), hopfällning och återöppning (`flows.e2e`), markören följer tjuven (`world.test`) |
 | G04 | Godkänd | `gates.test`, `world.test`: alla tio larm, 240/95/100 och 120/82/90, omladdning, dubbelklick, sista tick, återhämtning från noll |
-| G05 | Godkänd | `chase.test`: varje flyende fordon stoppas av spikmatta och av vägspärr, den långsammaste polisbilen hinner fånga inom 125 s, spray mot förare på två hjul, omladdning mitt i jakten. `play.e2e`: fyra jakter med knappar i webbläsare. Spray har inte spelats i webbläsare. Att förbipasserande aldrig skadas har inget eget test |
+| G05 | Godkänd | `chase.test`: varje flyende fordon stoppas av spikmatta och av vägspärr, den långsammaste polisbilen hinner fånga inom 125 s, spray mot förare på två hjul, omladdning mitt i jakten. `boss.test`: spray och durianprutt saktar in, stortjuv var 10–15:e larm, slingrar sig loss en gång även efter omladdning, dubbla poäng. `play.e2e`: fyra fordonsjakter och två stortjuvar i webbläsare. Att förbipasserande aldrig skadas har inget eget test |
 | G06 | Godkänd i simulering | 0 / 9,999 / 10 s, ingen stapling, fordonsskydd, paus, i och ur bilen. Nedräkningsmärket har inte granskats i bild |
 | G07 | Godkänd för värden, delvis för bild | Alla 18 kombinationer i `gates.test`. Verkstaden med all utrustning fotograferad för tre fordon (`flows.e2e`). Varje färg och del har inte granskats var för sig |
 | G08 | Godkänd | Alla 20 fall i `campaign.test`, tabell nedan. M01, M09 och M20 dessutom i webbläsare |
@@ -61,16 +61,20 @@ Simulerad speltid totalt: 1592 s, tidssteg 0.0167 s.
 
 ## Prestanda
 
-Körningar på cirka 68 sekunder. Intel UHD Graphics 630 (Mesa, OpenGL ES 3.2) på en stationär dator som samtidigt kör andra tjänster.
+Körningar på cirka 68 sekunder. Intel UHD Graphics 630 (Mesa, OpenGL ES 3.2). Grafikuppgraderingen jämfördes omväxlande med förra versionen (`9c8a9e4`) på en mindre belastad maskin (load average 2–5).
 
 | Vy och tillfälle | Bilder/s | Median | p95 |
 |---|---|---|---|
-| 1366×768, förra versionen, lägre belastning | 56–59 | 16,7 ms | 17–33 ms |
-| 1366×768, denna version, i hela sviten | 28 | 33 ms | 83 ms |
-| 1366×768, denna version, omkörningar | 32–52 | 17–33 ms | 33–50 ms |
-| 390×844, denna version, i hela sviten | 60 | 17 ms | 17 ms |
+| 1366×768, förra versionen, sex körningar | 59–60 | 16,7 ms | 17 ms |
+| 1366×768, ny grafik, sex körningar | 45–58 (snitt ca 54) | 17 ms | 17–33 ms |
+| 1366×768, slutlig version, i hela sviten | 49,5 | 17 ms | 33 ms |
+| 390×844, slutlig version, i hela sviten | 60 | 17 ms | 17 ms |
 
-Belastningen (load average 8–12) förklarar spridningen. Förra och denna version kördes omväxlande tre gånger var: 35–40 mot 32–42 bilder/s, alltså ingen mätbar försämring. **Målet 60 bilder/s på dator är därför inte visat för denna version.** Mät om på en ledig maskin. Mobilraden är samma dator med mobil skärmstorlek, inte mobil hårdvara.
+**Den nya grafiken kostar bildfrekvens på den här datorn: målet 60 bilder/s hålls inte jämnt i 1366×768.** Den största kostnaden var himmelsreflektionerna; i staden speglar därför bara fordonen. Spelet sänker själv kvaliteten på långsamma enheter. Mobilraden är samma dator med mobil skärmstorlek, inte mobil hårdvara.
+
+## Grafik, stortjuvar och fångstanimationer
+
+Ny ljussättning, tonmappning, tegel, puts, beläggning, kantstenar, fönsterdetaljer och yvigare träd. Skärmbilder före och efter granskade, även på lägre kvalitetsnivåer. Fem fångstanimationer och stortjuven granskade i bild; de sju knapparna får plats på alla testade storlekar. Uppdragen M14, M19 och M20 har stortjuv. Återhämtning efter tappad grafikkontext har inte granskats i bild med den nya ljussättningen.
 
 ## Fel som testerna hittade och som är rättade
 
