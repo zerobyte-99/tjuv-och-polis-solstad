@@ -179,7 +179,7 @@ export class UI {
     $('#goalArrow').style.transform = `rotate(${Math.atan2(sx, up) - Math.PI / 2}rad)`
     const len = Math.hypot(dx, dz) || 1
     goal.dataset.dx = (dx / len).toFixed(3); goal.dataset.dz = (dz / len).toFixed(3); goal.dataset.dist = g.dist.toFixed(1)
-    const q = view.project(g, s.stageKind === 'airCollect' ? 27 : sim.airborne ? 8 : 6)
+    const q = view.project(g, s.stageKind === 'airCollect' ? 27 : sim.airborne ? 8 : sim.actor('thiefout')?.elite || sim.actor('thief')?.elite ? 9 : 6)
     const W = innerWidth, H = innerHeight
     let px = q.behind ? W - q.x : q.x, py = q.behind ? H : q.y
     const off = px < 40 || px > W - 40 || py < (H < 520 ? 100 : 190) || py > H - 150

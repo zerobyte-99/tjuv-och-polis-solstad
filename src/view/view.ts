@@ -330,7 +330,9 @@ export class View {
     this.arrow.visible = !!g
     for (const d of this.trail) d.visible = false
     if (!g) return
-    const high = sim.s.stageKind === 'airCollect' ? HELI_ALT + 4 : sim.airborne ? 6 : 4.2
+    // Stay clear of a hard thief's crown.
+    const big = sim.actor('thiefout')?.elite || sim.actor('thief')?.elite ? 2.6 : 0
+    const high = sim.s.stageKind === 'airCollect' ? HELI_ALT + 4 : sim.airborne ? 6 : 4.2 + big
     this.arrow.position.set(g.x, heightAt(g.x, g.z) + high + (this.reducedMotion ? 0 : Math.sin(t * 4) * 0.35), g.z)
     this.arrow.rotation.y = t
     if (sim.airborne) return
