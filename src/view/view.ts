@@ -66,15 +66,15 @@ export class View {
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.toneMappingExposure = 1.04
     this.env = environment(this.renderer)
-    this.lit(this.cityScene)
+    this.lit(this.cityScene, true)
     this.sun.shadow.mapSize.set(2048, 2048)
     // A restored context has lost the rendered sky, so draw it again.
     canvas.addEventListener('webglcontextrestored', () => {
       if (!this.quality) return
       this.env?.dispose()
       this.env = environment(this.renderer)
-      if (this.quality > 1) this.lit(this.cityScene)
-      if (this.room) this.lit(this.room.scene)
+      this.lit(this.cityScene, this.quality > 1)
+      if (this.room) this.lit(this.room.scene, this.quality > 1)
     })
     this.cityScene.background = backdrop('#4f9fe8', '#cfe9fb')
     this.cityScene.fog = new T.Fog('#c3e2f6', 75, 225)
@@ -121,9 +121,11 @@ export class View {
     return sun
   }
 
-  private lit(scene: T.Scene) {
-    scene.environment = this.env?.texture ?? null
+  /** Reflected sky on capable devices. Without it, more ambient light keeps shade and metal as bright. */
+  private lit(scene: T.Scene, sky: boolean) {
+    scene.environment = sky ? this.env?.texture ?? null : null
     scene.environmentIntensity = 0.55
+    for (const o of scene.children) if (o instanceof T.HemisphereLight) o.intensity = sky ? 1.05 : 1.75
   }
 
   resize(w: number, h: number) {
@@ -152,7 +154,7 @@ export class View {
     const scene = new T.Scene()
     scene.background = new T.Color(s.scene === 'garage' ? '#234b78' : '#84dafa')
     this.light(scene, 14)
-    if (this.quality > 1) this.lit(scene)
+    this.lit(scene, this.quality > 1)
     this.room = { scene, sig }
     if (s.scene === 'station') {
       this.room.station = buildStation(scene, sim)
@@ -431,10 +433,13 @@ export class View {
     this.slow = Math.max(0, this.slow)
     if (this.slow < 90 || !this.quality) return
     this.slow = 0
+    this.degrade()
+  }
+  /** One step down: first reflections and half the shadow map, then resolution and all shadows. */
+  private degrade() {
     this.quality--
-    // The first step down drops reflections and halves the shadow map.
-    this.cityScene.environment = null
-    if (this.room) this.room.scene.environment = null
+    this.lit(this.cityScene, false)
+    if (this.room) this.lit(this.room.scene, false)
     this.sun.shadow.mapSize.set(1024, 1024)
     this.sun.shadow.map?.dispose()
     this.sun.shadow.map = null
