@@ -38,26 +38,26 @@ Prototypen är ersatt. En deterministisk simulering i 60 Hz (`src/sim`, `src/cas
 |---|---|---|---|---|---|---|---|---|
 | M01 | Den försvunna guldtårtan | 5 | inspect 2s, print 1s, trail 31s, collect 0s, return 29s | 4 | ja | 80 | Guldstjärnor på bilen | PASS |
 | M02 | Katten på taket | 5 | talk 17s, listen 10s, radio 5s, rescue 0s, return 9s | 4 | – | 80 | Kattöron till hjälmen | PASS |
-| M03 | En hel sjö av ankor | 5 | inspect 30s, trail 12s, count 0s, chaseFoot 31s, cuff 0s | 3 | ja | 80 | Anksignal | PASS |
+| M03 | En hel sjö av ankor | 5 | inspect 30s, trail 12s, count 0s, chaseFoot 90s, cuff 0s | 3 | ja | 80 | Anksignal | PASS |
 | M04 | Post på vift | 5 | talk 16s, match 1s, collect 21s, collect 23s, return 29s | 4 | ja | 80 | Brevbärarväska till motorcykeln | PASS |
-| M05 | Den rullande bion | 5 | inspect 30s, tread 1s, chaseCar 19s, radio 21s, cuff 3s | 4 | ja | 80 | Stjärnfälgar | PASS |
+| M05 | Den rullande bion | 5 | inspect 30s, tread 1s, chaseCar 20s, radio 21s, cuff 3s | 4 | ja | 80 | Stjärnfälgar | PASS |
 | M06 | Det gröna molnet | 5 | inspect 20s, trail 5s, sequence 1s, dodge 7s, collect 8s | 4 | ja | 100 | Limegrön lack | PASS |
 | M07 | Ljus i fyren | 5 | talk 66s, collect 6s, heliScan 12s, land 3s, circuit 5s | 5 | – | 100 | Sökarljus till helikoptern | PASS |
 | M08 | Bokboven | 5 | inspect 19s, fingerprint 1s, code 12s, collect 1s, return 11s | 3 | ja | 100 | Bokmönster på uniformen | PASS |
 | M09 | Snabbare än glassen | 5 | talk 18s, chaseCar 30s, mat 30s, cuff 1s, return 12s | 4 | – | 100 | Körsbär på taket | PASS |
-| M10 | Trumman är borta | 5 | listen 76s, bikeTrail 12s, sequence 8s, chaseFoot 28s, cuff 0s | 4 | ja | 100 | Trumvirvel som tutljud | PASS |
+| M10 | Trumman är borta | 5 | listen 76s, bikeTrail 12s, sequence 8s, chaseFoot 65s, cuff 0s | 4 | ja | 100 | Trumvirvel som tutljud | PASS |
 | M11 | Vimplar i vinden | 5 | heliScan 32s, airCollect 8s, airCollect 8s, airCollect 12s, land 20s | 5 | – | 120 | Regnbågsvimpel | PASS |
 | M12 | Hjulspår i sanden | 5 | tread 14s, trail 19s, bikeTrail 11s, radio 4s, cuff 1s | 4 | ja | 120 | Cykelklocka till motorcykeln | PASS |
 | M13 | Mysteriet med statyn | 6 | fingerprint 67s, match 1s, heliScan 19s, land 8s, code 9s, collect 1s | 4 | ja | 120 | Silverhjälm | PASS |
-| M14 | Vem släckte torget? | 5 | inspect 14s, circuit 14s, chaseCar 38s, mat 57s, cuff 1s | 5 | – | 120 | Ljusramp med stjärnor | PASS |
-| M15 | Radio Rabarber | 5 | listen 45s, heliScan 17s, land 6s, sequence 7s, cuff 6s | 5 | ja | 120 | Teleskopantenn | PASS |
-| M16 | Rädda picknicken | 5 | talk 11s, radio 19s, rescue 6s, collect 14s, return 17s | 5 | – | 150 | Picknickkorg på hojen | PASS |
+| M14 | Vem släckte torget? | 5 | inspect 14s, circuit 14s, chaseCar 30s, mat 54s, cuff 5s | 5 | – | 120 | Ljusramp med stjärnor | PASS |
+| M15 | Radio Rabarber | 5 | listen 47s, heliScan 17s, land 6s, sequence 7s, cuff 6s | 5 | ja | 120 | Teleskopantenn | PASS |
+| M16 | Rädda picknicken | 5 | talk 11s, radio 19s, rescue 6s, collect 13s, return 17s | 5 | – | 150 | Picknickkorg på hojen | PASS |
 | M17 | Det klibbiga kuvertet | 5 | inspect 16s, fingerprint 1s, dodge 18s, code 7s, collect 1s | 3 | ja | 150 | Fruktradarn | PASS |
-| M18 | Kartan i molnen | 6 | heliScan 10s, land 9s, chaseCar 20s, radio 4s, cuff 0s, collect 1s | 4 | – | 150 | Lila vindstrimmor | PASS |
-| M19 | Hemliga gången | 5 | match 23s, bikeTrail 6s, code 2s, chaseFoot 29s, cuff 0s | 4 | ja | 150 | Fabriksnyckel | PASS |
-| M20 | Den stora durianjakten | 8 | circuit 0s, dodge 29s, heliScan 22s, land 10s, chaseCar 38s, mat 38s, cuff 1s, return 6s | 7 | – | 150 | Gyllene polismärke | PASS |
+| M18 | Kartan i molnen | 6 | heliScan 9s, land 7s, chaseCar 20s, radio 4s, cuff 0s, collect 1s | 4 | – | 150 | Lila vindstrimmor | PASS |
+| M19 | Hemliga gången | 5 | match 23s, bikeTrail 6s, code 2s, chaseFoot 69s, cuff 5s | 5 | ja | 150 | Fabriksnyckel | PASS |
+| M20 | Den stora durianjakten | 8 | circuit 2s, dodge 27s, heliScan 23s, land 11s, chaseCar 37s, mat 36s, cuff 5s, return 7s | 8 | – | 150 | Gyllene polismärke | PASS |
 
-Simulerad speltid totalt: 1592 s, tidssteg 0.0167 s.
+Simulerad speltid totalt: 1733 s, tidssteg 0.0167 s.
 
 ## Prestanda
 
@@ -74,7 +74,11 @@ Körningar på cirka 68 sekunder. Intel UHD Graphics 630 (Mesa, OpenGL ES 3.2). 
 
 ## Grafik, stortjuvar och fångstanimationer
 
-Ny ljussättning, tonmappning, tegel, puts, beläggning, kantstenar, fönsterdetaljer och yvigare träd. Skärmbilder före och efter granskade, även på lägre kvalitetsnivåer. Fem fångstanimationer och stortjuven granskade i bild; de sju knapparna får plats på alla testade storlekar. Uppdragen M14, M19 och M20 har stortjuv. Återhämtning efter tappad grafikkontext har inte granskats i bild med den nya ljussättningen.
+Ny ljussättning, tonmappning, tegel, puts, beläggning, kantstenar, fönsterdetaljer och yvigare träd. Skärmbilder före och efter granskade, även på lägre kvalitetsnivåer. Fem fångstanimationer och stortjuven granskade i bild; de sju knapparna får plats på alla testade storlekar. Uppdragen M14, M19 och M20 har stortjuv. Bilden efter återhämtning från tappad grafikkontext är granskad.
+
+## Minne
+
+JavaScript-heapen i prestandakörningen växte med den nya versionen: 202 → 302 MB på dator och 215 → 315 MB i telefonstorlek. I ett särskilt prov med 60 fångster i rad låg heapen stilla på 282–283 MB. Antalet geometrier planade ut (460, 474, 480 efter 40, 50 och 60) och texturerna stannade på 23, så inget tyder på en läcka. Minnet är inte provat på en riktig telefon eller platta.
 
 ## Fel som testerna hittade och som är rättade
 
