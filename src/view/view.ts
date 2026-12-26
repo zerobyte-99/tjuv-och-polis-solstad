@@ -5,7 +5,7 @@ import { buildStation, buildGarage, type Room } from '../art/rooms'
 import { person, animatePerson, officerLooks, thiefLooks, npcLooks, type Person, type Extras } from '../art/people'
 import { vehicle, animateRig, type Rig, type Flags } from '../art/vehicles'
 import { actorModel, civilianCar, lootModel, twoWheeler } from '../art/props'
-import { C, pi, group, part, box, ball, cyl, ring, line, star, bake, release, disposeCaches, fadedMaterial, vertexMaterial } from '../art/kit'
+import { C, pi, group, part, box, ball, cyl, ring, line, star, bake, release, disposeCaches, fadedMaterial, vertexMaterial, shinyMaterial, shine } from '../art/kit'
 import { environment, backdrop } from '../art/sky'
 import { badges, heightAt, secrets, type Vec } from '../world/layout'
 import { helpSpots, HELI_ALT, STORE_DOOR, type Sim } from '../sim/sim'
@@ -66,14 +66,15 @@ export class View {
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.toneMappingExposure = 1.04
     this.env = environment(this.renderer)
-    this.lit(this.cityScene, true)
+    shinyMaterial.envMap = this.env.texture
+    this.lit(this.cityScene, false)
     this.sun.shadow.mapSize.set(2048, 2048)
     // A restored context has lost the rendered sky, so draw it again.
     canvas.addEventListener('webglcontextrestored', () => {
       if (!this.quality) return
       this.env?.dispose()
       this.env = environment(this.renderer)
-      this.lit(this.cityScene, this.quality > 1)
+      this.reflect(this.quality > 1)
       if (this.room) this.lit(this.room.scene, this.quality > 1)
     })
     this.cityScene.background = backdrop('#4f9fe8', '#cfe9fb')
@@ -128,6 +129,11 @@ export class View {
     for (const o of scene.children) if (o instanceof T.HemisphereLight) o.intensity = sky ? 1.05 : 1.75
   }
 
+  private reflect(on: boolean) {
+    shinyMaterial.envMap = on ? this.env?.texture ?? null : null
+    shinyMaterial.needsUpdate = true
+  }
+
   resize(w: number, h: number) {
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
@@ -164,6 +170,7 @@ export class View {
     } else {
       this.room.word = buildGarage(scene).word
       const rig = vehicle(scene, s.vehicle, s.builds[s.vehicle], flags)
+      shine(rig)
       rig.position.y = 0.056
       if (rig.userData.beam) rig.userData.beam.visible = false
       this.room.rig = rig
@@ -241,6 +248,7 @@ export class View {
       if (entry?.sig !== key) {
         if (entry) release(entry.rig)
         const rig = vehicle(this.cityScene, v, s.builds[v], flags)
+        shine(rig)
         if (s.hp[v] < sim.stats(v).maxHp) { const g = group(rig); box(g, 0.95, 0.8, 1.55, 0.36, 0.26, 0.6, C.steel, 0.1).rotation.z = 0.5; box(g, -0.8, 1.25, 1.7, 0.5, 0.08, 0.3, C.ink).rotation.y = 0.7; bake(g) }
         this.rigs[v] = entry = { rig, sig: key }
       }
@@ -254,7 +262,11 @@ export class View {
       if (rig.userData.beam) rig.userData.beam.visible = active && alt > 10
     }
     // Ambient life, culled away from the camera.
-    while (this.cars.length < sim.cars.length) this.cars.push(civilianCar(this.cityScene, sim.cars[this.cars.length].look))
+    while (this.cars.length < sim.cars.length) {
+      const car = civilianCar(this.cityScene, sim.cars[this.cars.length].look)
+      shine(car)
+      this.cars.push(car)
+    }
     sim.cars.forEach((c, i) => {
       const g = this.cars[i], p = shifted(c)
       g.visible = Math.hypot(p.x - pose.x, p.z - pose.z) < (this.quality ? 150 : 90)
@@ -355,6 +367,7 @@ export class View {
           rider.scale.setScalar(0.82)
         } else if (a.kind === 'car') civilianCar(g, a.look.slice(8), a.ride === 'van')
         else actorModel(g, a.kind, a.look)
+        if (a.kind === 'car') shine(g)
         e = { g, sig, p, rider, x: a.x, z: a.z }
         if (loot && loot !== 'sack' && (a.kind === 'car' || a.kind === 'person')) {
           e.loot = lootModel(g, loot)
@@ -438,7 +451,7 @@ export class View {
   /** One step down: first reflections and half the shadow map, then resolution and all shadows. */
   private degrade() {
     this.quality--
-    this.lit(this.cityScene, false)
+    this.reflect(false)
     if (this.room) this.lit(this.room.scene, false)
     this.sun.shadow.mapSize.set(1024, 1024)
     this.sun.shadow.map?.dispose()

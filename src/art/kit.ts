@@ -12,7 +12,13 @@ const mats = new Map<string, T.MeshStandardMaterial>()
 const textures = new Map<string, T.CanvasTexture>()
 export const vertexMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0.03 })
 export const fadedMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false })
-applyFinish(vertexMaterial); applyFinish(fadedMaterial)
+/** For vehicles. In the city only these reflect the sky, which keeps the per-pixel cost small. */
+export const shinyMaterial = vertexMaterial.clone()
+shinyMaterial.envMapIntensity = 0.55
+for (const m of [vertexMaterial, fadedMaterial, shinyMaterial]) applyFinish(m)
+export function shine(o: T.Object3D) {
+  o.traverse(child => { const m = child as T.Mesh; if (m.isMesh && m.material === vertexMaterial) m.material = shinyMaterial })
+}
 
 export function mat(c: string | T.Material): T.Material {
   if (typeof c !== 'string') return c
@@ -182,7 +188,7 @@ export function bake(g: T.Group): T.Group {
       const n = source.getAttribute('position').count
       let colors = source.getAttribute('color') as T.BufferAttribute | undefined
       let surf = source.getAttribute('aSurf') as T.BufferAttribute | undefined
-      const baked = m.material === vertexMaterial || m.material === fadedMaterial
+      const baked = m.material === vertexMaterial || m.material === fadedMaterial || m.material === shinyMaterial
       if (!baked || !colors || !surf) {
         const material = m.material as T.MeshStandardMaterial, finish = (material.userData.finish as Finish | undefined) ?? [0, 0, 0]
         tint.copy(material.color)
