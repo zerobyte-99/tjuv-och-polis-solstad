@@ -473,7 +473,7 @@
     "points": 120
   },
   {
-    "id": "M14",
+    "id": "M14", "boss": true,
     "title": "Vem släckte torget?",
     "brief": "Ljusfesten blev en mörkerfest.",
     "suspect": "bosse",
@@ -658,7 +658,7 @@
     "points": 150
   },
   {
-    "id": "M19",
+    "id": "M19", "boss": true,
     "title": "Hemliga gången",
     "brief": "Kartan visar en väg under kajen.",
     "suspect": "nisse",
@@ -694,7 +694,7 @@
     "points": 150
   },
   {
-    "id": "M20",
+    "id": "M20", "boss": true,
     "title": "Den stora durianjakten",
     "brief": "Hela Solstad luktar strumpa. Stoppa fruktmaskinen!",
     "suspect": "durian",

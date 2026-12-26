@@ -45,6 +45,8 @@ export function bindInput(ui: UI, view: View, canvas: HTMLCanvasElement, onPause
     else if (k === 'f') ui.act('act:use')
     else if (k === ' ' && has('siren')) ui.act('act:siren')
     else if (k === 'h' && has('horn')) ui.act('act:horn')
+    else if (k === 'q' && has('prank')) ui.act('act:prank')
+    else if (k === 'x' && s.scene === 'city') ui.act('tool:spray')
     else if (k === 'r' && s.scene === 'city') ui.act('radio')
     else if (k === 'm' && s.scene === 'city') ui.act('map')
   }, o)

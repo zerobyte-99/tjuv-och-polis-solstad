@@ -15,6 +15,7 @@ for(const [i,m] of missions.entries()){
  assert.equal(m.id,'M'+String(i+1).padStart(2,'0'))
  assert(m.brief && m.closingLine && m.points>0 && m.objectives.length>=4)
  if(m.suspect!==null)assert(Object.hasOwn(suspects,m.suspect))
+ if(m.boss!==undefined)assert(m.boss===true&&m.suspect&&m.objectives.some(o=>o.kind==='cuff'),m.id+' boss')
  for(const o of m.objectives){
    place(o.place);assert(o.instruction && kinds.has(o.kind),m.id+' '+o.kind)
    if(['chaseFoot','chaseCar','cuff'].includes(o.kind))assert(m.suspect)

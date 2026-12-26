@@ -15,6 +15,11 @@ export interface Actor {
   mode: string; t: number; speed: number; path: Vec[]; owner: 'case'|'dispatch'|'help'|'sim'; data: number
   /** Getaway vehicle for actors of kind car. */
   ride?: Ride
+  /** Sprayed or farted on: runs at half speed until this time. */
+  slowUntil?: number
+  /** A hard thief: bigger, faster, and wriggles free once when first caught. */
+  elite?: boolean
+  dodged?: boolean
 }
 export type PuzzleType = 'print'|'tread'|'fingerprint'|'match'|'count'|'sequence'|'circuit'|'code'
 export interface Puzzle {
@@ -37,9 +42,9 @@ export interface State {
   vehicle: Vehicle; builds: Record<Vehicle, Build>; hp: Record<Vehicle, number>
   pos: Vec & { yaw: number }; room: Vec & { yaw: number }; seated: boolean; speed: number; alt: number; landing: boolean; landAt: Vec | null; vx: number; vz: number
   parked: Record<Vehicle, Vec & { yaw: number }>
-  hearts: number; safeUntil: number; stinkMs: number; sprayAt: number; radioAt: number; recover: number; siren: boolean
+  hearts: number; safeUntil: number; stinkMs: number; sprayAt: number; radioAt: number; prankAt: number; recover: number; siren: boolean
   city: City
-  dispatch: { bag: string[]; lastSuspect: string; lastArea: string; next: number; seq: number; live: Live | null; settled: string[] }
+  dispatch: { bag: string[]; lastSuspect: string; lastArea: string; next: number; seq: number; eliteIn: number; live: Live | null; settled: string[] }
   active: CaseId | null; cases: Partial<Record<CaseId, CaseState>>
   checkpoint: Vec & { seated: boolean; vehicle: Vehicle }
   actors: Actor[]; puzzle: Puzzle | null; stageKind: Kind | null
@@ -58,9 +63,9 @@ export function freshState(seed = 1234): State {
     builds: { car: build(0), bike: build(0), heli: build(0) }, hp: { car: 160, bike: 160, heli: 160 },
     pos: { x: -30, z: -12, yaw: 0 }, room: { x: -0.6, z: 2.6, yaw: 0 }, seated: false, speed: 0, alt: 0, landing: false, landAt: null, vx: 0, vz: 0,
     parked: { car: { x: -30, z: -3, yaw: Math.PI / 2 }, bike: { x: -18, z: -15, yaw: Math.PI / 2 }, heli: { x: -58, z: -20, yaw: 0 } },
-    hearts: 3, safeUntil: 0, stinkMs: 0, sprayAt: 0, radioAt: 0, recover: 0, siren: false,
+    hearts: 3, safeUntil: 0, stinkMs: 0, sprayAt: 0, radioAt: 0, prankAt: 0, recover: 0, siren: false,
     city: { points: 120, resources: 90, safety: 95 },
-    dispatch: { bag: [], lastSuspect: '', lastArea: '', next: 22, seq: 0, live: null, settled: [] },
+    dispatch: { bag: [], lastSuspect: '', lastArea: '', next: 22, seq: 0, eliteIn: 12, live: null, settled: [] },
     active: null, cases: {}, checkpoint: { x: -30, z: -12, seated: false, vehicle: 'car' },
     actors: [], puzzle: null, stageKind: null, collected: [], secrets: [], medals: [],
     stats: { captures: 0, careful: 0, crashes: 0, pets: 0, helps: 0, areas: [] },

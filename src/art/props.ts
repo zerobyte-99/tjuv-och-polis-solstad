@@ -120,6 +120,7 @@ export function actorModel(p: T.Object3D, kind: string, look: string): T.Group {
   } else if (kind === 'landing') circle(g, 1.7, '#ff3b4e', 0.5)
   else if (kind === 'splat') for (let i = 0; i < 9; i++) ball(g, Math.sin(i * 2.4) * i * 0.18, 0.06, Math.cos(i * 2.4) * i * 0.18, 0.5 - i * 0.04, 0.05, 0.5 - i * 0.04, '#b6d94c', 9)
   else if (kind === 'strip') { box(g, 0, 0.1, 0, 11, 0.08, 0.8, C.ink); for (let i = 0; i < 22; i++) cyl(g, -5.2 + i * 0.49, 0.24, (i % 2 - 0.5) * 0.4, 0.001, 0.22, '#dfe8ff', 0.11, 6) }
+  else if (kind === 'puff' && look === 'fart') { for (let i = 0; i < 16; i++) ball(g, Math.sin(i * 2.4) * (0.5 + i * 0.09), Math.cos(i * 1.7) * 0.5 + (i % 4) * 0.25, Math.cos(i * 2.4) * (0.5 + i * 0.09), 0.5, 0.45, 0.5, i % 3 ? '#9ccc3c' : '#c8e05a', 8) }
   else if (kind === 'puff') { const c = look === 'spray' ? '#ffb347' : '#cdbfa8'; for (let i = 0; i < 7; i++) ball(g, Math.sin(i * 2.4) * 0.5, Math.cos(i * 1.7) * 0.3, Math.cos(i * 2.4) * 0.5, 0.3, 0.3, 0.3, c, 8) }
   else if (kind === 'cat') {
     const f = '#f2973c'

@@ -63,6 +63,8 @@ async function start() {
 
   resize()
   let last = 0, acc = 0
+  // A result dialog waits a moment, so that the catch animation can be seen.
+  let result: { screen: string; arg?: string; at: number } | null = null
   const prev: Pose = { x: 0, z: 0, yaw: 0, alt: 0 }
   const snapshot = () => ({ x: sim.s.pos.x, z: sim.s.pos.z, yaw: sim.s.pos.yaw, alt: sim.s.alt })
   Object.assign(prev, snapshot())
@@ -91,8 +93,10 @@ async function start() {
       else if (e.screen === 'pet') sound.sfx('bark')
       else if (e.screen === 'garage') ui.act('garage')
       else if (e.screen === 'offer') { if (!ui.blocking) ui.open('offer') }
+      else if (e.screen === 'caught' || e.screen === 'ending') result = { screen: e.screen, arg: e.arg, at: now + (sim.actor('party') ? (sim.s.settings.reducedMotion ? 900 : 2400) : 0) }
       else ui.open(e.screen, e.arg)
     }
+    if (result && now >= result.at && !ui.blocking) { ui.open(result.screen, result.arg); result = null }
     if (dirty || now - lastSave > 4000) { lastSave = now; saveNow() }
     const cur = snapshot()
     const a = sim.paused || Math.hypot(cur.x - prev.x, cur.z - prev.z) > 3 ? 1 : acc / DT

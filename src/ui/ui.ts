@@ -253,7 +253,7 @@ export class UI {
       case 'offer': {
         if (!live) return
         const c = sim.call(live.call)
-        this.modal(`Larm vid ${placeNames[c.place as PlaceId].toLowerCase()}!`, `${bigmap}<div class="transmit">${ic('radio')}<div><b>POLISRADIO · ${suspectNames[c.suspect].toUpperCase()}</b>${c.message}</div></div><p class="stolen">Stulet: <strong>${c.loot}</strong> · Flyr ${'ride' in c ? `med ${rides[c.ride as Ride].name}` : 'till fots'}</p><div class="legend"><b>▲ Du</b><strong>● Tjuven</strong></div><div class="flex">${btn('decline', 'Avstå')}${btn('accept', 'Jaga! +120', 'star', 'gold', 'data-focus')}</div><div class="counter">Jaga: +120 poäng, +5 resurser, +7 trygghet.<br>Avstå eller vänta ut larmet: −8 resurser, −5 trygghet · <span id="ttl">${Math.ceil(live.left)}</span> s</div>`, 'dispatch')
+        this.modal(`Larm vid ${placeNames[c.place as PlaceId].toLowerCase()}!`, `${bigmap}<div class="transmit">${ic('radio')}<div><b>POLISRADIO · ${suspectNames[c.suspect].toUpperCase()}</b>${c.message}</div></div>${sim.actor('thief')?.elite ? '<p class="warn"><strong>STORTJUV!</strong> Stor, snabb och hal. Dubbla poäng.</p>' : ''}<p class="stolen">Stulet: <strong>${c.loot}</strong> · Flyr ${'ride' in c ? `med ${rides[c.ride as Ride].name}` : 'till fots'}</p><div class="legend"><b>▲ Du</b><strong>● Tjuven</strong></div><div class="flex">${btn('decline', 'Avstå')}${btn('accept', 'Jaga! +120', 'star', 'gold', 'data-focus')}</div><div class="counter">Jaga: +120 poäng, +5 resurser, +7 trygghet.<br>Avstå eller vänta ut larmet: −8 resurser, −5 trygghet · <span id="ttl">${Math.ceil(live.left)}</span> s</div>`, 'dispatch')
         $('.dispatch .row').insertAdjacentHTML('afterbegin', `<span class="beacon ${s.settings.reducedMotion ? 'steady' : ''}">${ic('siren')}</span>`)
         return
       }
@@ -272,6 +272,8 @@ export class UI {
           <li>${ic('brake')}<span><b>Broms.</b> Håll inne för att stanna och sedan backa. Skift på dator.</span></li>
           <li>${ic('cuffs')}<span><b>Fånga.</b> Stanna bilen, gå nära tjuven och tryck Fånga. Tangent F.</span></li>
           <li>${ic('spike')}<span><b>Biljakt.</b> Slå på sirenen och häng efter. Tryck Spikmatta eller Vägspärr för att stoppa. Mot motorcykel och moped går det också att spraya nära.</span></li>
+          <li>${ic('fart')}<span><b>Durianprutt och spray.</b> Gör tjuven långsam, till fots och i biljakt. Tangenterna Q (prutt) och X (spray).</span></li>
+          <li>${ic('star')}<span><b>Stortjuvar.</b> Ibland kommer en stor och snabb tjuv. Den slingrar sig loss en gång, så fånga två gånger. Dubbla poäng!</span></li>
           <li>${ic('radio')}<span><b>Radio.</b> Tangent R. Karta: M. Siren: mellanslag. Tuta: H. Paus: Esc.</span></li>
           <li>${ic('rotate')}<span><b>Titta runt.</b> Dra i bilden. Rulla för att zooma.</span></li>
           <li>${ic('pin')}<span><b>Du får välja själv!</b> Du måste inte ta något uppdrag.</span></li></ul>
@@ -286,7 +288,7 @@ export class UI {
       case 'characters':
         return this.modal('Välj polis', `<div class="officers">${(Object.keys(officerNames) as Officer[]).map(o => sim.officerOpen(o) ? btn('officer:' + o, portrait(o) + `<span>${officerNames[o]}</span>`, '', `option ${s.officer === o ? 'chosen' : ''}`, `aria-pressed="${s.officer === o}"`) : `<div class="option locked">${ic('lock')}<span>${officerNames[o]}</span><small>Lös ${officerUnlock[o]} uppdrag</small></div>`).join('')}</div><h3>Uniform</h3><div class="split">${uniforms.map((u, i) => sim.doneCount() >= u.cases ? btn('uniform:' + i, u.name, '', s.uniform === i ? 'chosen' : '', `aria-pressed="${s.uniform === i}"`) : btn('note:Lös ' + u.cases + ' uppdrag för att få uniformen ' + u.name + '.', u.name, 'lock', 'locked', 'aria-disabled="true"')).join('')}</div><p class="small">Alla poliser är lika snabba och starka.</p>${back}`)
       case 'tools':
-        return this.modal('Utrustning', `<div class="menu">${btn('tool:cuffs', 'Handbojor', 'cuffs', '', 'data-focus')}${btn('tool:radio', 'Komradio', 'radio')}${btn('tool:spike', 'Spikmatta', 'spike')}${btn('tool:spray', 'Pepparspray', 'spray')}</div><p class="small">Handbojor: nära tjuven. Spikmatta: i en grön zon, eller be en kollega medan du kör. Pepparspray: en ofarlig puff i spelet, stoppar också den som kör motorcykel eller moped.</p>${back}`)
+        return this.modal('Utrustning', `<div class="menu">${btn('tool:cuffs', 'Handbojor', 'cuffs', '', 'data-focus')}${btn('tool:radio', 'Komradio', 'radio')}${btn('tool:spike', 'Spikmatta', 'spike')}${btn('tool:spray', 'Pepparspray', 'spray')}${btn('tool:prank', 'Durianprutt', 'fart')}</div><p class="small">Handbojor: nära tjuven. Spikmatta: i en grön zon, eller be en kollega medan du kör. Pepparspray: en ofarlig puff i spelet, stoppar också den som kör motorcykel eller moped. Pepparspray och durianprutt gör en flyende tjuv långsam.</p>${back}`)
       case 'cases': return this.cases()
       case 'brief': {
         const m = caseById(this.arg), cs = s.cases[m.id]
@@ -303,8 +305,8 @@ export class UI {
           <div class="flex">${btn('station', 'Till stationen', 'home')}${btn('close', 'Fri patrull', 'car', 'gold', 'data-focus')}</div>`)
       }
       case 'caught': {
-        const c = sim.call(this.arg)
-        return this.modal('Fångad!', `<div class="party" aria-hidden="true">${[0, 1, 2].map(() => ic('star')).join('')}</div><p class="closing">${suspectNames[c.suspect]}: ”Hoppsan! Här får ni tillbaka ${c.loot}.”</p><p>Tack för hjälpen!</p><p><strong>+120 poäng · +5 resurser · +7 trygghet</strong></p>${meters(s.city.resources, s.city.safety)}<div class="flex">${btn('close', 'Fortsätt patrullera', 'car', 'gold', 'data-focus')}</div>`)
+        const [callId, boss] = this.arg.split(':'), c = sim.call(callId)
+        return this.modal('Fångad!', `<div class="party" aria-hidden="true">${[0, 1, 2].map(() => ic('star')).join('')}</div><p class="closing">${suspectNames[c.suspect]}: ”Hoppsan! Här får ni tillbaka ${c.loot}.”</p><p>Tack för hjälpen!</p><p><strong>${boss ? 'Du fångade en stortjuv! +240 poäng' : '+120 poäng'} · +5 resurser · +7 trygghet</strong></p>${meters(s.city.resources, s.city.safety)}<div class="flex">${btn('close', 'Fortsätt patrullera', 'car', 'gold', 'data-focus')}</div>`)
       }
       case 'medals': {
         const area = (a: District) => { const n = badges.filter(b => b.area === a && s.collected.includes(b.id)).length; return `<li><span>${districtNames[a]}</span><b>${n}/5 ${ic('star')}</b></li>` }

@@ -7,6 +7,7 @@ import { vehicle, animateRig, type Rig, type Flags } from '../art/vehicles'
 import { actorModel, civilianCar, lootModel, twoWheeler } from '../art/props'
 import { C, pi, group, part, box, ball, cyl, ring, line, star, bake, release, disposeCaches, fadedMaterial, vertexMaterial, shinyMaterial, shine } from '../art/kit'
 import { environment, backdrop } from '../art/sky'
+import { celebration, crown, type Party } from '../art/party'
 import { badges, heightAt, secrets, type Vec } from '../world/layout'
 import { helpSpots, HELI_ALT, STORE_DOOR, type Sim } from '../sim/sim'
 import { shifted } from '../sim/traffic'
@@ -39,6 +40,7 @@ export class View {
   private heroSig = ''
   private rigs: Partial<Record<Vehicle, { rig: Rig; sig: string }>> = {}
   private shown = new Map<string, Shown>()
+  private party: Party | null = null
   private cars: T.Group[] = []
   private people: Person[] = []
   private badgeModels = new Map<string, T.Group>()
@@ -291,6 +293,7 @@ export class View {
       animatePerson(g, c.phase / 7, c.speed, s.city.safety < 40 && i % 3 === 0 ? 'steal' : s.city.safety >= 70 && i % 9 === 0 ? 'cheer' : '')
     })
     this.syncActors(sim, dt)
+    this.syncParty(sim, dt)
     // Props, collectibles and markers.
     for (const [id, g] of this.cityView.props) {
       const broken = !!s.broken[id]
@@ -345,10 +348,10 @@ export class View {
   private syncActors(sim: Sim, dt: number) {
     const s = sim.s, t = this.time, alive = new Set<string>()
     for (const a of s.actors) {
-      if (a.kind === 'none') continue
+      if (a.kind === 'none' || a.kind === 'party') continue
       alive.add(a.id)
       const loot = a.owner === 'dispatch' && a.id !== 'witness' && s.dispatch.live ? sim.call(s.dispatch.live.call).loot : a.id === 'thief' && a.kind === 'person' ? 'sack' : ''
-      const sig = a.kind + a.look + loot + (a.ride ?? '')
+      const sig = a.kind + a.look + loot + (a.ride ?? '') + (a.elite ? '*' : '')
       let e = this.shown.get(a.id)
       if (e?.sig !== sig) {
         if (e) release(e.g)
@@ -368,6 +371,13 @@ export class View {
         } else if (a.kind === 'car') civilianCar(g, a.look.slice(8), a.ride === 'van')
         else actorModel(g, a.kind, a.look)
         if (a.kind === 'car') shine(g)
+        if (a.elite) {
+          // Bigger than life, with a crown that shows who is the hard one.
+          const model = group(g)
+          for (const child of [...g.children]) if (child !== model) model.add(child)
+          model.scale.setScalar(a.kind === 'car' ? 1.25 : 1.45)
+          crown(g, a.kind === 'car' ? 3.7 : 3.6)
+        }
         e = { g, sig, p, rider, x: a.x, z: a.z }
         if (loot && loot !== 'sack' && (a.kind === 'car' || a.kind === 'person')) {
           e.loot = lootModel(g, loot)
@@ -394,6 +404,16 @@ export class View {
     }
     for (const [id, e] of this.shown) if (!alive.has(id)) { release(e.g); this.shown.delete(id) }
     void dt
+  }
+  private syncParty(sim: Sim, dt: number) {
+    const a = sim.actor('party')
+    if (this.party && this.party.id !== (a ? a.look + a.x + a.z : '')) { release(this.party.g); this.party = null }
+    if (!a) return
+    this.party ??= celebration(this.cityScene, a.look.slice(6), a.look + a.x + a.z, !!a.elite)
+    this.party.g.position.set(a.x, heightAt(a.x, a.z), a.z)
+    this.party.update(dt, sim.s.settings.reducedMotion)
+    // The officer joins in.
+    if (this.hero?.visible && !sim.s.settings.reducedMotion) animatePerson(this.hero, this.time, 0, 'cheer')
   }
   private gateYaw(sim: Sim, a: { x: number; z: number; data: number }) {
     const next = sim.actor('gate' + (a.data + 1)), prev = sim.actor('gate' + (a.data - 1))

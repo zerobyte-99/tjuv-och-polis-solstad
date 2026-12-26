@@ -87,6 +87,7 @@ export class Sim {
   actor(id: string) { return this.s.actors.find(a => a.id === id) }
   add(a: Partial<Actor> & { id: string; kind: string; look: string; x: number; z: number }): Actor {
     const full: Actor = { y: 0, yaw: 0, mode: 'idle', t: 0, speed: 0, path: [], owner: 'case', data: 0, ...a }
+    if (full.id === 'thief' && full.owner === 'case' && this.s.active && caseById(this.s.active).boss) full.elite = true
     this.remove(full.id)
     this.s.actors.push(full)
     return full
@@ -123,6 +124,7 @@ export class Sim {
     this.stepColleague()
     if (s.active) this.stepCase()
     this.stepDispatch()
+    this.stepDash()
     this.stepWorld()
   }
 
@@ -414,7 +416,7 @@ export class Sim {
   // ---------- world props, collectibles, help ----------
   private stepWorld() {
     const s = this.s, ground = !this.airborne && s.alt < 1
-    for (const a of s.actors.slice()) if (a.t > 0 && (a.kind === 'puff' || a.kind === 'splat' || a.kind === 'strip')) { a.t -= DT; if (a.t <= 0) this.remove(a.id) }
+    for (const a of s.actors.slice()) if (a.t > 0 && (a.kind === 'puff' || a.kind === 'splat' || a.kind === 'strip' || a.kind === 'party')) { a.t -= DT; if (a.t <= 0) this.remove(a.id) }
     const area = districtAt(s.pos.x, s.pos.z)
     if (!s.stats.areas.includes(area)) { s.stats.areas.push(area); this.save() }
     for (const id in s.broken) if (s.time > s.broken[id]) { const p = city.props.find(o => o.id === id); if (!p || dist(p, s.pos) > 40) delete s.broken[id] }
@@ -480,10 +482,12 @@ export class Sim {
     d.seq++
     d.lastSuspect = c.suspect
     d.lastArea = districtAt(a.x, a.z)
+    const elite = --d.eliteIn <= 0
+    if (elite) d.eliteIn = 10 + Math.floor(next(s) * 6)
     d.live = { id: `L${d.seq}-${c.id}`, call: c.id, phase: 'offer', left: balance.dispatch.offerSeconds, age: 0, near: 0, stopped: false, heat: 0, matAt: 0 }
     const car = c.escape === 'car'
     const at = car ? snap({ x: a.x + 2, z: a.z + 2 }, 'drive') : snap({ x: a.x + 2.5, z: a.z - 1 }, 'foot')
-    this.add({ id: 'thief', kind: car ? 'car' : 'person', look: (car ? 'getaway:' : 'thief:') + c.suspect, x: at.x, z: at.z, mode: 'steal', owner: 'dispatch', data: car ? 1 : 0, path: [], ...(car ? { ride: ('ride' in c ? c.ride : 'car') as Ride } : {}) })
+    this.add({ id: 'thief', kind: car ? 'car' : 'person', look: (car ? 'getaway:' : 'thief:') + c.suspect, x: at.x, z: at.z, mode: 'steal', owner: 'dispatch', data: car ? 1 : 0, path: [], elite, ...(car ? { ride: ('ride' in c ? c.ride : 'car') as Ride } : {}) })
     this.add({ id: 'witness', kind: 'person', look: 'witness', x: a.x - 2, z: a.z + 1.5, mode: 'alarm', owner: 'dispatch' })
     this.sfx('alert')
     this.events.push({ t: 'open', screen: 'offer' })
@@ -511,6 +515,11 @@ export class Sim {
   }
   /** Follow waypoints at a given speed. Returns true when the path is exhausted. */
   follow(a: Actor, speed: number): boolean {
+    if (a.id.startsWith('thief')) {
+      // Hard thieves stay just slower than the heaviest police car and a running officer.
+      if (a.elite) speed = Math.min(a.kind === 'car' ? 9 : 5.2, speed * 1.2)
+      if ((a.slowUntil ?? 0) > this.s.time) speed *= 0.5
+    }
     let step = speed * DT
     a.speed = speed
     while (a.path.length && step > 0) {
@@ -567,7 +576,7 @@ export class Sim {
       if (!more.length) break
       t.path.push(...more)
     }
-    if (s.siren && s.seated && !this.airborne && gap < 16) live.heat = Math.min(100, live.heat + DT * 100 / 18)
+    if (s.siren && s.seated && !this.airborne && gap < 16) live.heat = Math.min(100, live.heat + DT * 100 / (t.elite ? 26 : 18))
     else live.heat = Math.max(0, live.heat - DT * 3)
     this.follow(t, ride.speed * (1 - live.heat * 0.003))
     // The police car bumps into the getaway instead of driving through it.
@@ -643,7 +652,7 @@ export class Sim {
     car.mode = 'stopped'; car.speed = 0; car.path = []
     if (car.owner === 'dispatch') this.remove('zone')
     const out = this.freeSpot(car, 0.6)
-    this.add({ id: car.id + 'out', kind: 'person', look: car.look.replace('getaway:', 'thief:'), x: out.x, z: out.z, mode: 'surrender', owner: car.owner })
+    this.add({ id: car.id + 'out', kind: 'person', look: car.look.replace('getaway:', 'thief:'), x: out.x, z: out.z, mode: 'surrender', owner: car.owner, elite: car.elite })
     if (car.owner === 'dispatch' && this.s.dispatch.live) this.s.dispatch.live.stopped = true
     this.sfx('stop')
     this.remove('mate'); this.remove('blockman'); this.remove('block')
@@ -660,6 +669,8 @@ export class Sim {
     d.settled = [...d.settled.slice(-30), live.id]
     s.city = settle(s.city, outcome)
     d.live = null
+    const thief = this.actor('thiefout') ?? this.actor('thief')
+    const elite = !!thief?.elite
     const [lo, hi] = balance.dispatch.intervalSeconds
     d.next = lo + next(s) * (hi - lo)
     this.autoArrest = null
@@ -667,7 +678,9 @@ export class Sim {
     if (outcome === 'caught') {
       s.stats.captures++
       this.sfx('cheer')
-      this.events.push({ t: 'open', screen: 'caught', arg: live.call })
+      if (elite) s.city = { ...s.city, points: s.city.points + balance.dispatch.caught.points }
+      if (thief) this.party(thief)
+      this.events.push({ t: 'open', screen: 'caught', arg: live.call + (elite ? ':boss' : '') })
     } else {
       this.sfx('sad')
       this.toast(`${why === 'declined' ? 'Okej, ni tar det en annan gång.' : why === 'unanswered' ? 'Larmet tystnade.' : 'Tjuven kom undan.'} −8 resurser · −5 trygghet`)
@@ -679,7 +692,7 @@ export class Sim {
 
   // ---------- tools ----------
   /** Arrest: validated at contact, on foot, within 2.4 m and with line of sight. */
-  canArrest(t: Actor) { return this.onFoot && dist(t, this.s.pos) <= 2.4 && !sightBlocked(this.s.pos, t) }
+  canArrest(t: Actor) { return t.mode !== 'dash' && this.onFoot && dist(t, this.s.pos) <= 2.4 && !sightBlocked(this.s.pos, t) }
   arrest(): boolean {
     const t = this.suspectActor()
     if (!t) { this.toast('Tjuven kör fortfarande. Stoppa fordonet först.'); return false }
@@ -694,12 +707,39 @@ export class Sim {
     return false
   }
   private captured(t: Actor) {
+    if (t.elite && !t.dodged && this.wriggle(t)) return true
     t.mode = 'caught'
     this.sfx('cuffs')
     if (t.owner === 'dispatch') return this.resolve('caught', 'caught')
     const c = stageCtx(this)
+    this.party(t)
     handlers[c.o.kind].arrested?.(this, c)
     return true
+  }
+  /** A hard thief slips free once and dashes a short way before giving up. */
+  private wriggle(t: Actor) {
+    for (let i = 0; i < 12; i++) {
+      const a = next(this.s) * Math.PI * 2
+      const to = snap({ x: clamp(t.x + Math.sin(a) * 17, -175, 175), z: clamp(t.z + Math.cos(a) * 17, -175, 175) }, 'foot')
+      const path = findPath(t, to, 'foot')
+      if (!path.length || pathLength(t, path) > 30 || dist(to, this.s.pos) < 9) continue
+      t.dodged = true; t.mode = 'dash'; t.path = path
+      this.autoArrest = null
+      const live = this.s.dispatch.live
+      if (t.owner === 'dispatch' && live) live.left = Math.max(live.left, 30)
+      this.sfx('boing'); this.toast('Oj! Stortjuven slingrade sig loss! Spring efter!')
+      this.save()
+      return true
+    }
+    return false
+  }
+  private stepDash() {
+    for (const t of this.s.actors) if (t.mode === 'dash' && this.follow(t, 6)) { t.mode = 'surrender'; t.speed = 0 }
+  }
+  /** Cosmetic only: the catch celebration, which outlives the incident. */
+  private party(t: Actor) {
+    this.add({ id: 'party', kind: 'party', look: t.look.replace('getaway:', 'thief:'), x: t.x, z: t.z, yaw: t.yaw, t: 3.2, owner: 'sim', elite: t.elite })
+    this.sfx('party')
   }
   private stepAutoArrest() {
     const s = this.s, a = this.autoArrest!, t = this.actor(a.id)
@@ -707,12 +747,13 @@ export class Sim {
     if (this.canArrest(t)) { this.autoArrest = null; this.captured(t); return }
     this.movePlayer({ mx: t.x - s.pos.x, mz: t.z - s.pos.z })
   }
-  useTool(tool: 'cuffs'|'spike'|'spray'|'radio') {
+  useTool(tool: 'cuffs'|'spike'|'spray'|'radio'|'prank') {
     const s = this.s
     if (tool === 'radio') return this.radio()
     if (tool === 'cuffs') { if (this.suspectActor() || this.actor('thief')) return this.arrest(); this.toast('Ingen tjuv i närheten.'); return false }
     if (tool === 'spike' && s.seated && this.getaway()) return this.callMat()
-    if (s.seated && !(tool === 'spray' && this.riderInReach())) { this.toast('Gå ur fordonet först.'); return false }
+    if (tool === 'prank') return this.prank()
+    if (s.seated && !(tool === 'spray' && !this.airborne)) { this.toast('Gå ur fordonet först.'); return false }
     if (tool === 'spike') {
       const zone = this.spikeZone()
       if (!zone || dist(s.pos, zone) > 10) { this.toast('Lägg mattan i en grön zon framför den som flyr.'); return false }
@@ -725,10 +766,35 @@ export class Sim {
     s.sprayAt = s.time + 7
     this.sfx('spray')
     this.add({ id: 'puff', kind: 'puff', look: 'spray', x: s.pos.x + Math.sin(s.pos.yaw), z: s.pos.z + Math.cos(s.pos.yaw), y: 1.2, t: 0.8, owner: 'sim' })
-    const t = this.suspectActor()
-    if (t && dist(t, s.pos) <= 2.5 && !sightBlocked(s.pos, t)) {
-      t.mode = 'paused'; t.t = 3; t.speed = 0; this.sfx('sneeze'); this.toast('Atjo! Tjuven ser stjärnor. Fånga nu!')
+    const t = this.suspectActor(), runner = this.runaway()
+    if (this.onFoot && t && dist(t, s.pos) <= 2.5 && !sightBlocked(s.pos, t)) {
+      t.mode = 'paused'; t.t = 3; t.speed = 0; t.slowUntil = s.time + 9; this.sfx('sneeze'); this.toast('Atjo! Tjuven ser stjärnor. Fånga nu!')
+    } else if (runner && dist(runner, s.pos) <= this.sprayReach()) {
+      runner.slowUntil = s.time + 6
+      this.add({ id: 'puff', kind: 'puff', look: 'spray', x: runner.x, z: runner.z, y: 1.4, t: 0.8, owner: 'sim' })
+      this.sfx('sneeze'); this.toast('Atjo! Tjuven saktar in!')
     } else this.toast('Puff! Ingen var tillräckligt nära.')
+    return true
+  }
+  /** The thief who is getting away right now, on foot or on wheels, in a call or a mission. */
+  runaway(): Actor | null {
+    const t = this.actor('thief'), live = this.s.dispatch.live
+    if (!t || live?.phase === 'offer') return null
+    return t.mode === 'flee' || t.mode === 'paused' ? t : null
+  }
+  sprayReach() { return this.s.seated ? 12 : 8 }
+  /** The durian fart: a smelly green cloud that drifts to the thief. Wider and longer than the spray. */
+  prank() {
+    const s = this.s
+    if (this.airborne) { this.toast('Landa först.'); return false }
+    if (s.time < s.prankAt) { this.toast(`Magen laddar om. Vänta ${Math.ceil(s.prankAt - s.time)} sekunder.`); return false }
+    s.prankAt = s.time + 12
+    this.sfx('fart')
+    const runner = this.runaway(), hit = !!runner && dist(runner, s.pos) <= 18
+    const at = hit ? runner! : { x: s.pos.x - Math.sin(s.pos.yaw) * 2, z: s.pos.z - Math.cos(s.pos.yaw) * 2 }
+    this.add({ id: 'fart', kind: 'puff', look: 'fart', x: at.x, z: at.z, y: 1, t: 2.2, owner: 'sim' })
+    if (hit) runner!.slowUntil = s.time + 9
+    this.toast(hit ? 'PRRRUTT! Durianmoln! Tjuven tappar farten.' : 'PRRRUTT! Men tjuven är inte här.')
     return true
   }
   /** A rider on two wheels sits in the open: a puff makes them sneeze and pull over. */
@@ -956,11 +1022,13 @@ export class Sim {
         out.push({ id: 'mat', label: 'Spikmatta', icon: 'spike' })
         out.push({ id: 'block', label: 'Vägspärr', icon: 'shield' })
       } else out.push({ id: 'horn', label: 'Tuta', icon: 'volume' })
+      if (this.runaway() && !this.airborne) out.push({ id: 'prank', label: 'Prutt', icon: 'fart' })
       if (s.hp[s.vehicle] <= 0) out.push({ id: 'tow', label: 'Bärgning', icon: 'wrench' })
     } else {
       if (near) out.push({ id: 'enter', label: near === 'heli' ? 'Flyg' : 'Kör', icon: near })
       else out.push({ id: 'fetch', label: 'Hämta fordon', icon: s.vehicle })
       out.push({ id: 'tools', label: 'Verktyg', icon: 'shield' })
+      if (this.runaway()) out.push({ id: 'prank', label: 'Prutt', icon: 'fart' })
     }
     const use = this.useLabel()
     out.push({ id: 'use', label: use.label, icon: use.icon, primary: true })
@@ -979,6 +1047,8 @@ export class Sim {
       const c = stageCtx(this), l = handlers[c.o.kind].label?.(this, c)
       if (l) return l
     }
+    const runner = this.runaway()
+    if (runner && !this.airborne && dist(runner, s.pos) <= this.sprayReach()) return { label: 'Spraya', icon: 'spray' }
     if (this.atStore()) return { label: this.has('factoryKey') ? 'Öppna lagret' : 'Låst dörr', icon: this.has('factoryKey') ? 'key' : 'lock' }
     const h = this.helpNear()
     if (h) return { label: h.step ? HELP[h.i].give : HELP[h.i].pick, icon: 'heart' }
@@ -1005,6 +1075,7 @@ export class Sim {
     else if (id === 'tow') this.tow()
     else if (id === 'mat') this.callMat()
     else if (id === 'block') this.callRoadblock()
+    else if (id === 'prank') this.prank()
     else if (id === 'tools') this.events.push({ t: 'open', screen: 'tools' })
     else if (id === 'use') this.interact()
   }
@@ -1030,7 +1101,7 @@ export class Sim {
     if (live?.phase === 'offer') return this.events.push({ t: 'open', screen: 'offer' })
     if (label === 'Fånga' && live) return this.arrest()
     if (label === 'Spikmatta' && live) return this.useTool('spike')
-    if (label === 'Spraya' && live) return this.useTool('spray')
+    if (label === 'Spraya') return this.useTool('spray')
     if (s.active) {
       const c = stageCtx(this)
       if (handlers[c.o.kind].interact?.(this, c)) return

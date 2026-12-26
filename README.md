@@ -43,6 +43,13 @@ Flera tjuvar flyr med bil, skåpbil, motorcykel eller moped. Då får man fler k
 
 När fordonet har stannat går man fram och trycker **Fånga**.
 
+### Sakta ner, stortjuvar och fira
+
+- **Spraya** och **Prutt** (durianprutt) gör en flyende tjuv långsam, till fots och i biljakt. Tangenterna X och Q.
+- Var tionde till femtonde larm kommer en **stortjuv**: stor, snabb och med krona. Den slingrar sig loss en gång, så man måste fånga två gånger. Dubbla poäng.
+- Uppdrag 14, 19 och 20 har också stortjuvar.
+- Varje tjuv har en egen rolig animation när den åker fast.
+
 Tips till vuxna:
 
 - **Larm** kommer ibland av sig själva. Fångar man tjuven får man 120 poäng. Avstår man, eller låter larmet gå ut, sjunker Resurser och Trygghet lite. Inget går sönder på riktigt, och allt går att ta igen.

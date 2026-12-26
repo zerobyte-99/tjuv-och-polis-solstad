@@ -26,7 +26,7 @@ export const unlocks: Record<CaseId, Unlock> = {
 }
 export const missionList = missions as Mission[]
 export interface Objective { kind: Kind; place: import('../world/layout').PlaceId; instruction: string }
-export interface Mission { id: CaseId; title: string; brief: string; suspect: string | null; objectives: Objective[]; unlock: string; closingLine: string; points: number }
+export interface Mission { id: CaseId; title: string; brief: string; suspect: string | null; objectives: Objective[]; unlock: string; closingLine: string; points: number; boss?: boolean }
 export type Kind = 'inspect'|'talk'|'collect'|'return'|'rescue'|'print'|'tread'|'fingerprint'|'trail'|'listen'|'match'|'count'|'sequence'|'circuit'|'code'|'heliScan'|'land'|'airCollect'|'bikeTrail'|'chaseFoot'|'chaseCar'|'cuff'|'dodge'|'mat'|'radio'
 export const caseById = (id: string) => missionList.find(m => m.id === id)!
 export function isOpen(id: CaseId, done: (id: CaseId) => boolean): boolean {
